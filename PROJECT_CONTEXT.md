@@ -1,0 +1,110 @@
+# PROJECT_CONTEXT.md — Mémoire permanente de Mon D.E
+
+> Fichier de référence pour Claude et Codex. Les faits ci-dessous viennent du code du dépôt (vérifiés le 2026-12-07) ou des consignes du propriétaire. Toute autre information est marquée « À confirmer ».
+
+## 1. Identité du projet
+
+- Nom : **Mon D.E** (titre HTML : « MON D.E – Sujets D.E blanc »).
+- Finalité : réviser le Diplôme d'État (D.E) infirmier de l'INFAS (Côte d'Ivoire) avec des sujets, des quiz et des fiches.
+- Public cible : étudiants infirmiers (IDE) de l'INFAS. Les contenus actuels sont centrés sur la filière IDE.
+- Esprit : projet d'entraide, gratuit et sans but commercial (README). Une offre payante est envisagée plus tard (voir §6).
+- Propriétaire : Marc (étudiant infirmier en fin de cycle, développeur débutant, Mac, PyCharm).
+- Dépôt : `Le450/quiz-de-26` (branche active observée : `main`).
+- URL publique : https://le450.github.io/quiz-de-26/ (GitHub Pages).
+- Langue de l'application et des échanges : français.
+
+## 2. Architecture confirmée (vérifiée dans le code)
+
+| Élément | Constat |
+|---|---|
+| Structure | Application monofichier : `index.html` (~2 Mo, ~12 900 lignes) |
+| Technologies | HTML, CSS et JavaScript natif. Aucun framework. Aucune étape de build |
+| PWA | `manifest.webmanifest`, `sw.js` (réseau d'abord, cache en secours), `icon-192.png`, `icon-512.png` |
+| Stockage | `localStorage` par appareil (clés `monde_*` et `quiz_*`). Pas de compte. Pas de serveur |
+| Mesure d'audience | Google Analytics (gtag) intégré dans `index.html` |
+| PDF | Générateur intégré sans bibliothèque (`/* Export PDF : générateur intégré */`) |
+| Hébergement | GitHub Pages |
+
+## 3. Modèle de données et moteur (ne pas casser)
+
+- Format d'une question : `[texte, options, lettres réponse, explication, contexte|null, estVraiFaux]`.
+- Les épreuves sont dans l'objet `D`. Le menu « Ancien D.E » est dans `AN`. Les matières sont dans `MAT`.
+- Fonctions du moteur à ne pas modifier sans demande explicite : `menu`, `subj`, `go`, `show`, `check`, `end`, `rev`, `qz`, `sq`, `oy`, `oa`, `om`.
+- Le code enveloppe ces fonctions par des surcouches (`const _go = go;` etc.). Respecter ce motif et l'ordre des surcouches.
+- Suivi « Ma progression » : module `progress`, clé `monde_progress_v1`.
+- Libellé de matière : « Médecine » (pas « Soins infirmiers en médecine »).
+- Explications : moins de 20 mots. Réponse incertaine : mention « À vérifier. » dans l'explication. Ne jamais inventer une donnée absente du sujet.
+- Les corrigés ne sont pas fournis dans les PDF sources : les réponses sont déterminées par l'équipe.
+
+## 4. Fonctionnalités présentes dans le code (présence vérifiée, fonctionnement non testé ici)
+
+- Sujets D.E blanc 2026 et anciens D.E, par antenne et par matière, avec correction après chaque question.
+- Révision nationale (RN) 2025 (J1 à J10) et RN 2026 (`rn`, `rn26j`).
+- Quiz personnalisé (`qz`), examen chronométré (`examSetup`, `examStart`) et brouillon de composition (`monde_composition_draft_v1`).
+- Plan de révision (`fxPlan`), compte à rebours vers le D.E (`DE_START`, 2026-12-12).
+- Révision éclair, suivi des erreurs (`quiz_errors_v1`), défi du jour (`fxDefi`), cas cliniques (`fxCases`), cartes formules (`uxCards`).
+- Questions marquées (`uxMarks`), badges (`uxBadges`), série de jours, statistiques (`fxStatsPage`).
+- Recherche de questions (`fxFind`, `uxSearch`).
+- Profil et avatar (`quiz_profile_v1`), thème clair ou sombre, actualités (`NEWS`).
+- Sauvegarde et restauration de la progression par code ou fichier (`fxBackup`, `FX_KEYS`).
+- Bouton de signalement d'erreur sous la question (`REPORT_FORM`).
+- Partage d'une question : `fxShareQ` utilise `navigator.share` avec repli (code vers la ligne 12745).
+- Partage du défi du jour via WhatsApp uniquement (`fxShare`).
+- Export PDF intégré avec page « Sommaire » (ligne ~12124). Le code appelle `MondeAndroid.savePdf` s'il existe.
+
+## 5. Décisions confirmées par le propriétaire
+
+- Application gratuite, sans compte, progression stockée sur l'appareil.
+- Hébergement sur GitHub Pages. Chaque nouvelle version est livrée sous le nom `index.html`.
+- Une épreuve est intégrée à la fois. Contrôle `node --check` et contrôle des questions et réponses après chaque épreuve.
+- Le moteur n'est pas modifié sans demande.
+- Les travaux de développement du cahier des charges sont reportés après le D.E (décision du cahier du 2026-12-06). Le D.E est prévu le 2026-12-12 (valeur du code, à confirmer).
+- Application Android : approche **Capacitor** retenue le 2026-12-07 (travail local d'abord, pas de Play Console pour l'instant). Le projet Capacitor est hors dépôt à ce jour.
+
+## 6. Cahier des charges (version de travail du 2026-12-06)
+
+| Réf. | Demande | Constat dans le code |
+|---|---|---|
+| 4.1 | Bouton « Partager » natif sur chaque question (WhatsApp, Gemini, Claude, ChatGPT, Messenger, Telegram, SMS) avec intitulé, propositions, bonne réponse selon réglages, nom et lien | Partage natif de question présent. Réponse et explication non incluses (le texte dit « sans la réponse »). Choix à confirmer |
+| 4.2 | Téléchargement réel des PDF dans la version installée (Téléchargements, confirmation, ouvrir, partager) | Téléchargement par lien `download` et crochet `MondeAndroid.savePdf`. Côté Android absent du dépôt. Non vérifié sur téléphone |
+| 4.3 | Filigrane graphique discret sur chaque page PDF, nom et lien de l'app | Aucun filigrane trouvé. À faire |
+| 4.4 | Sommaire cliquable et signets dans les PDF | Page « Sommaire » présente. Aucun lien interne ni signet trouvé. À faire |
+| 4.5 | Détection de capture d'écran (secondaire) | Non commencé. Faisabilité à étudier. Ne pas promettre |
+| 5 | Paiement unique pour les résumés (Paystack ou Flutterwave, tests Sandbox) | Non commencé. Taux de 1,95 % et 2,5 % HT non vérifiés : ne pas utiliser |
+| 3 | Espace « Réviser » (fiches par matière, chapitre, leçon, questionnaires, compositions) | À confirmer : l'état exact n'est pas établi dans le code |
+
+## 7. Exigences d'expérience utilisateur
+
+- Usage principal sur téléphone Android (Chrome ou application installée).
+- Fonctionnement hors ligne.
+- Lisibilité à l'écran et à l'impression pour les PDF (A4).
+- Message clair après chaque téléchargement. Gestion des erreurs.
+- Ouvrir le site dans Chrome ou Safari, pas dans le navigateur de WhatsApp (README).
+- Cohérence entre version web, PWA installée et APK.
+
+## 8. À ne pas supprimer ni modifier sans autorisation du propriétaire
+
+- Le moteur (§3) et le format des questions.
+- Les clés `localStorage` (`monde_*`, `quiz_*`) : un changement casserait les sauvegardes des utilisateurs.
+- Les épreuves, les réponses et les explications existantes.
+- Le suivi de progression, la sauvegarde et la restauration.
+- Le bouton de signalement et son formulaire.
+- Les fichiers `manifest.webmanifest`, `sw.js` et les icônes.
+- Le lien public https://le450.github.io/quiz-de-26/.
+
+## 9. Idées encore à étudier (non décidées)
+
+- Détection des captures d'écran.
+- Choix de l'agrégateur de paiement (Paystack, Flutterwave ou autre).
+- Publication sur le Play Store (compte Play Console, identifiant d'application `ci.monde.app` proposé, à confirmer).
+- Inclure ou non la bonne réponse dans le partage d'une question.
+- Logo, couleurs et motif du filigrane.
+- Nom de domaine propre.
+
+## 10. Informations à confirmer
+
+- Adresse officielle définitive à afficher dans les PDF et les partages.
+- Nature de l'application installée (PWA, APK ou autre).
+- Date et heure exactes du D.E (le code indique le 2026-12-12 à 6 h).
+- Budget prévisionnel et tarifs actuels des agrégateurs.
+- État réel de l'espace « Réviser ».
