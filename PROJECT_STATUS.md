@@ -3,9 +3,9 @@
 > À mettre à jour à la fin de chaque session par l'assistant qui a travaillé (Claude ou Codex). Ne jamais déclarer « terminé » sans vérification dans le code ou test réel.
 
 - Dernière mise à jour : 2026-12-07
-- Mise à jour par : Claude (session d'initialisation de la mémoire partagée)
+- Mise à jour par : Claude
 - Branche : `main`
-- Dernier commit pertinent : `87aa7ba` (2026-12-07, ajout des 4 fichiers de mémoire). Dernier commit touchant l'application : `9583e53` (2026-12-06)
+- Dernier commit pertinent : `64276c7` (2026-12-07, mise à jour du statut). Dernier commit touchant l'application : `9583e53` (2026-12-06)
 - Arbre de travail avant cette session : propre (aucune modification locale)
 
 ## 1. Terminé et vérifié
@@ -17,6 +17,10 @@
 | Enregistrement du service worker (`./sw.js`) | Présent dans le code |
 | Partage d'une question via `navigator.share` avec repli | Code lu (présence). Test sur téléphone : À confirmer |
 
+| APK Android (`Le450/mon_de-apk`, commit `ebc5de7`, ancien `apk.yml` racine supprimé par `c41aafa`) | Compilation verte. Release avec `MON-DE.apk` et `MON-DE.aab` (numéro de release : À confirmer). Installée par le propriétaire sur son téléphone |
+| Téléchargement d'un PDF dans l'APK : enregistrement dans Téléchargements, boîte « Ouvrir / Partager » | Validé sur téléphone par le propriétaire le 2026-12-07 (version Android : À confirmer) |
+| Partage d'une question, sauvegarde de progression par fichier, mode hors ligne dans l'APK | Déclarés fonctionnels par le propriétaire le 2026-12-07 |
+
 ## 2. Présent dans le code mais non testé
 
 Sujets et anciens D.E, RN 2025 et 2026, quiz personnalisé, examen chronométré avec brouillon, plan de révision, compte à rebours, défi du jour, cas cliniques, révision éclair, marques, badges, recherche, profil, sauvegarde et restauration, signalement, export PDF intégré avec page « Sommaire ». Détail dans `PROJECT_CONTEXT.md` §4.
@@ -25,13 +29,12 @@ Sujets et anciens D.E, RN 2025 et 2026, quiz personnalisé, examen chronométré
 
 | Élément | Détail |
 |---|---|
-| Projet Android Capacitor | Créé hors dépôt le 2026-12-07 (`mon-de-app.zip`, Capacitor 7, plugins Share et Filesystem, dossier `android/` généré). Non compilé. Icônes provisoires. Premier lancement sur téléphone non fait. Identifiant `ci.monde.app` à confirmer |
+| Application Android | Version fonctionnelle installée. Reste : test sur Android 9 ou moins, compte Play Console, politique Google sur les applications WebView (À vérifier), icônes et captures pour la fiche |
 
 ## 4. Non commencé
 
 - Filigrane graphique sur les PDF (cahier 4.3).
 - Sommaire cliquable et signets dans les PDF (cahier 4.4).
-- Enregistrement du PDF dans Téléchargements côté Android avec confirmation, ouverture et partage (cahier 4.2). Le crochet `MondeAndroid.savePdf` existe dans `index.html` sans côté natif connu.
 - Détection de capture d'écran (cahier 4.5).
 - Paiement et agrégateur (cahier 5).
 - Publication Play Store.
@@ -46,7 +49,10 @@ Sujets et anciens D.E, RN 2025 et 2026, quiz personnalisé, examen chronométré
 - `index.html` fait ~2 Mo et ~12 900 lignes, avec de nombreuses surcouches de fonctions (`_go`, `_show`, `_check`, `_end`, `_menu`). Une modification mal placée casse l'enchaînement.
 - Aucun test automatisé dans le dépôt.
 - Le téléchargement de PDF dans une application installée dépend de l'architecture (PWA ou APK). Non tranché pour la production.
-- Aucun accès au dépôt en écriture depuis la session Claude du 2026-12-07 (lecture seule).
+- Aucun accès au dépôt en écriture depuis les sessions Claude (lecture seule). Le propriétaire pousse via PyCharm.
+- Le projet Capacitor préparé le 2026-12-07 est abandonné (doublon avec `mon_de-apk`).
+- Les données de l'application (`localStorage`) sont propres à chaque installation (Chrome, PWA, APK). Une désinstallation les efface. Faire une sauvegarde avant toute nouvelle APK et installer par-dessus sans désinstaller.
+- Une première installation de l'APK a fait perdre des données au propriétaire (le 2026-12-07).
 
 ## 7. Derniers fichiers modifiés
 
@@ -58,7 +64,8 @@ Sujets et anciens D.E, RN 2025 et 2026, quiz personnalisé, examen chronométré
 | Date | Test | Résultat |
 |---|---|---|
 | 2026-12-07 | Contrôle de syntaxe des 6 scripts inline | Réussi |
-| 2026-12-07 | Test fonctionnel dans un navigateur ou sur téléphone | Non effectué |
+| 2026-12-07 | APK sur téléphone (propriétaire) : PDF avec Ouvrir/Partager, partage d'une question, sauvegarde de progression, hors ligne | Réussi (déclaré par le propriétaire) |
+| 2026-12-07 | APK sur Android 9 ou moins | Non effectué |
 
 ## 9. Changements non validés
 
@@ -66,10 +73,11 @@ Sujets et anciens D.E, RN 2025 et 2026, quiz personnalisé, examen chronométré
 
 ## 10. Prochaine tâche recommandée
 
-1. Après le D.E : lancer le projet Capacitor sur téléphone, puis traiter le cahier dans l'ordre : PDF (filigrane, sommaire, téléchargement), puis paiement.
+1. Jusqu'au D.E (2026-12-12) : aucun développement. Révisions.
+2. Après le D.E : PDF (filigrane, sommaire cliquable et signets, lien officiel), puis décision sur la réponse dans le partage, puis paiement, puis Play Store.
 
 ## 11. Journal des sessions
 
 | Date | Assistant | Résumé |
 |---|---|---|
-| 2026-12-07 | Claude | Analyse du dépôt. Création des fichiers de mémoire (poussés par le propriétaire, `87aa7ba`). Projet Android Capacitor préparé hors dépôt |
+| 2026-12-07 | Claude | Analyse du dépôt. Création des fichiers de mémoire (poussés, `87aa7ba`). Découverte de `mon_de-apk` (WebView). Capacitor abandonné. Workflow mis à jour (pont PDF, partage, AAB). APK validé sur téléphone |
