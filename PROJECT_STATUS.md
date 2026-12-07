@@ -5,7 +5,7 @@
 - Dernière mise à jour : 2026-12-07
 - Mise à jour par : Claude (session d'initialisation de la mémoire partagée)
 - Branche : `main`
-- Dernier commit pertinent : `9583e53` (2026-12-06, « Add files via upload »)
+- Dernier commit pertinent : `87aa7ba` (2026-12-07, ajout des 4 fichiers de mémoire). Dernier commit touchant l'application : `9583e53` (2026-12-06)
 - Arbre de travail avant cette session : propre (aucune modification locale)
 
 ## 1. Terminé et vérifié
@@ -51,7 +51,7 @@ Sujets et anciens D.E, RN 2025 et 2026, quiz personnalisé, examen chronométré
 ## 7. Derniers fichiers modifiés
 
 - Dernier commit `9583e53` : `index.html` (18 ajouts, 16 suppressions).
-- Cette session : création locale de `AGENTS.md`, `CLAUDE.md`, `PROJECT_CONTEXT.md`, `PROJECT_STATUS.md`. Aucun fichier existant modifié.
+- Commit `87aa7ba` : ajout de `AGENTS.md`, `CLAUDE.md`, `PROJECT_CONTEXT.md`, `PROJECT_STATUS.md`. Aucun fichier existant modifié.
 
 ## 8. Tests effectués
 
@@ -62,15 +62,14 @@ Sujets et anciens D.E, RN 2025 et 2026, quiz personnalisé, examen chronométré
 
 ## 9. Changements non validés
 
-- Les quatre fichiers de mémoire sont créés localement. Non commités. Non poussés. En attente de l'accord du propriétaire.
+- Aucun. Les quatre fichiers de mémoire sont commités et poussés (`87aa7ba`, vérifié le 2026-12-07).
 
 ## 10. Prochaine tâche recommandée
 
-1. Valider et pousser les quatre fichiers (avec accord du propriétaire).
-2. Après le D.E : lancer le projet Capacitor sur téléphone, puis traiter le cahier dans l'ordre : PDF (filigrane, sommaire, téléchargement), puis paiement.
+1. Après le D.E : lancer le projet Capacitor sur téléphone, puis traiter le cahier dans l'ordre : PDF (filigrane, sommaire, téléchargement), puis paiement.
 
 ## 11. Journal des sessions
 
 | Date | Assistant | Résumé |
 |---|---|---|
-| 2026-12-07 | Claude | Analyse du dépôt. Création des fichiers de mémoire. Projet Android Capacitor préparé hors dépôt |
+| 2026-12-07 | Claude | Analyse du dépôt. Création des fichiers de mémoire (poussés par le propriétaire, `87aa7ba`). Projet Android Capacitor préparé hors dépôt |
