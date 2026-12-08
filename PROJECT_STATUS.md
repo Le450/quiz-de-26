@@ -2,11 +2,11 @@
 
 > À mettre à jour à la fin de chaque session par l'assistant qui a travaillé (Claude ou Codex). Ne jamais déclarer « terminé » sans vérification dans le code ou test réel.
 
-- Dernière mise à jour : 2026-12-07
+- Dernière mise à jour : 2026-12-08
 - Mise à jour par : Claude
 - Branche : `main`
-- Dernier commit pertinent : `64276c7` (2026-12-07, mise à jour du statut). Dernier commit touchant l'application : `9583e53` (2026-12-06)
-- Arbre de travail avant cette session : propre (aucune modification locale)
+- Dernier commit observé de `quiz-de-26` : `e9c00ac` (2026-12-08, PDF avec identité, partage à deux boutons). Dernier commit observé de `mon_de-apk` : `c41aafa`
+- Arbre de travail : la version locale d'`index.html` est plus récente que `e9c00ac` (voir §9)
 
 ## 1. Terminé et vérifié
 
@@ -19,7 +19,10 @@
 
 | APK Android (`Le450/mon_de-apk`, commit `ebc5de7`, ancien `apk.yml` racine supprimé par `c41aafa`) | Compilation verte. Release avec `MON-DE.apk` et `MON-DE.aab` (numéro de release : À confirmer). Installée par le propriétaire sur son téléphone |
 | Téléchargement d'un PDF dans l'APK : enregistrement dans Téléchargements, boîte « Ouvrir / Partager » | Validé sur téléphone par le propriétaire le 2026-12-07 (version Android : À confirmer) |
-| Partage d'une question, sauvegarde de progression par fichier, mode hors ligne dans l'APK | Déclarés fonctionnels par le propriétaire le 2026-12-07 |
+| Partage d'une question (ancienne version), sauvegarde de progression par fichier, mode hors ligne dans l'APK | Déclarés fonctionnels par le propriétaire le 2026-12-07 |
+| PDF : filigrane « MON D.E » en diagonale, lien officiel en pied de page, sommaire cliquable et signets (PDF à plusieurs sections) | Poussé dans `e9c00ac`. Fichiers générés validés avec qpdf et pypdf. Test sur téléphone : À confirmer |
+| Disposition ordinateur (≥ 900 px), survol, raccourcis clavier | Testé dans Chrome sans interface graphique (2026-12-08). Pas encore poussé (§9) |
+| Partage d'une question : un seul bouton « Partager », fenêtre de choix avec ou sans réponse | Texte généré testé dans Chrome sans interface graphique. Pas encore poussé (§9). Test sur téléphone : non effectué |
 
 ## 2. Présent dans le code mais non testé
 
@@ -29,15 +32,14 @@ Sujets et anciens D.E, RN 2025 et 2026, quiz personnalisé, examen chronométré
 
 | Élément | Détail |
 |---|---|
-| Application Android | Version fonctionnelle installée. Reste : test sur Android 9 ou moins, compte Play Console, politique Google sur les applications WebView (À vérifier), icônes et captures pour la fiche |
+| Application Android | Version fonctionnelle installée. Détection de capture écrite (`apk.yml` non poussé, §9). Reste : test sur Android 9 ou moins, compte Play Console, politique Google sur les applications WebView (À vérifier), icônes et captures pour la fiche |
 
 ## 4. Non commencé
 
-- Filigrane graphique sur les PDF (cahier 4.3).
-- Sommaire cliquable et signets dans les PDF (cahier 4.4).
-- Détection de capture d'écran (cahier 4.5).
 - Paiement et agrégateur (cahier 5).
 - Publication Play Store.
+- Détection de capture sur Android 13 ou moins (non prévue). Impossible sur web et PWA.
+- Espace « Réviser » (cahier 3) : état À confirmer.
 
 ## 5. Bugs connus
 
@@ -50,14 +52,16 @@ Sujets et anciens D.E, RN 2025 et 2026, quiz personnalisé, examen chronométré
 - Aucun test automatisé dans le dépôt.
 - Le téléchargement de PDF dans une application installée dépend de l'architecture (PWA ou APK). Non tranché pour la production.
 - Aucun accès au dépôt en écriture depuis les sessions Claude (lecture seule). Le propriétaire pousse via PyCharm.
+- Détection de capture : uniquement Android 14 et plus, application installée (APK). Impossible sur site web ou PWA.
 - Le projet Capacitor préparé le 2026-12-07 est abandonné (doublon avec `mon_de-apk`).
 - Les données de l'application (`localStorage`) sont propres à chaque installation (Chrome, PWA, APK). Une désinstallation les efface. Faire une sauvegarde avant toute nouvelle APK et installer par-dessus sans désinstaller.
 - Une première installation de l'APK a fait perdre des données au propriétaire (le 2026-12-07).
 
 ## 7. Derniers fichiers modifiés
 
-- Dernier commit `9583e53` : `index.html` (18 ajouts, 16 suppressions).
-- Commit `87aa7ba` : ajout de `AGENTS.md`, `CLAUDE.md`, `PROJECT_CONTEXT.md`, `PROJECT_STATUS.md`. Aucun fichier existant modifié.
+- `index.html` : `e9c00ac` (PDF, partage). Version locale plus récente : style ordinateur, raccourcis clavier, fenêtre de choix du partage, bandeau de capture.
+- `mon_de-apk/.github/workflows/apk.yml` : version avec détection de capture prête, non poussée.
+- `AGENTS.md`, `CLAUDE.md` : inchangés depuis `87aa7ba`.
 
 ## 8. Tests effectués
 
@@ -66,18 +70,27 @@ Sujets et anciens D.E, RN 2025 et 2026, quiz personnalisé, examen chronométré
 | 2026-12-07 | Contrôle de syntaxe des 6 scripts inline | Réussi |
 | 2026-12-07 | APK sur téléphone (propriétaire) : PDF avec Ouvrir/Partager, partage d'une question, sauvegarde de progression, hors ligne | Réussi (déclaré par le propriétaire) |
 | 2026-12-07 | APK sur Android 9 ou moins | Non effectué |
+| 2026-12-08 | Disposition téléphone et ordinateur, raccourcis clavier, texte de partage (Chrome sans interface graphique) | Réussi |
+| 2026-12-08 | Validité des PDF générés (qpdf, pypdf : liens, signets, filigrane) | Réussi |
+| 2026-12-08 | Nouvelles fonctions PDF, fenêtre de partage et détection de capture sur téléphone (Android 15) | Non effectué |
 
 ## 9. Changements non validés
 
-- Aucun. Les quatre fichiers de mémoire sont commités et poussés (`87aa7ba`, vérifié le 2026-12-07).
+À pousser par le propriétaire (aucun accès en écriture depuis Claude) :
+
+1. `index.html` (dépôt `quiz-de-26`) : fenêtre de choix du partage, disposition ordinateur, raccourcis clavier, bandeau de capture.
+2. `apk.yml` (dépôt `mon_de-apk`, `.github/workflows/apk.yml`) : détection de capture. Puis lancer « Run workflow ».
+3. Avant d'installer la nouvelle APK : sauvegarder la progression, installer par-dessus, ne pas désinstaller.
+4. Tester sur le téléphone (Android 15) : PDF, partage, capture d'écran.
 
 ## 10. Prochaine tâche recommandée
 
-1. Jusqu'au D.E (2026-12-12) : aucun développement. Révisions.
-2. Après le D.E : PDF (filigrane, sommaire cliquable et signets, lien officiel), puis décision sur la réponse dans le partage, puis paiement, puis Play Store.
+1. Jusqu'au D.E (2026-12-12) : aucun développement. Révisions. Pousser et tester les éléments du §9 quand le propriétaire est disponible.
+2. Après le D.E : corriger ce que le test sur téléphone révèle, puis paiement, puis Play Store.
 
 ## 11. Journal des sessions
 
 | Date | Assistant | Résumé |
 |---|---|---|
 | 2026-12-07 | Claude | Analyse du dépôt. Création des fichiers de mémoire (poussés, `87aa7ba`). Découverte de `mon_de-apk` (WebView). Capacitor abandonné. Workflow mis à jour (pont PDF, partage, AAB). APK validé sur téléphone |
+| 2026-12-08 | Claude | PDF : filigrane, lien, sommaire cliquable, signets (poussé, `e9c00ac`). Partage : bouton unique avec choix avec ou sans réponse. Optimisation ordinateur et raccourcis clavier. Détection de capture (Android 14+). Mémoire mise à jour |

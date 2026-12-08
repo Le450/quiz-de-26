@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — Mémoire permanente de Mon D.E
 
-> Fichier de référence pour Claude et Codex. Les faits ci-dessous viennent du code du dépôt (vérifiés le 2026-12-07) ou des consignes du propriétaire. Toute autre information est marquée « À confirmer ».
+> Fichier de référence pour Claude et Codex. Les faits ci-dessous viennent du code du dépôt (vérifiés le 2026-12-08) ou des consignes du propriétaire. Toute autre information est marquée « À confirmer ».
 
 ## 1. Identité du projet
 
@@ -24,7 +24,7 @@
 | Mesure d'audience | Google Analytics (gtag) intégré dans `index.html` |
 | PDF | Générateur intégré sans bibliothèque (`/* Export PDF : générateur intégré */`) |
 | Hébergement | GitHub Pages |
-| Application Android | Dépôt séparé `Le450/mon_de-apk` : WebView Android (`ci.monde.app`) qui charge le site. Compilation par GitHub Actions (`.github/workflows/apk.yml`), APK signé publié dans les Releases. Secrets requis : `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASS` |
+| Application Android | Dépôt séparé `Le450/mon_de-apk` : WebView Android (`ci.monde.app`) qui charge le site. Compilation par GitHub Actions (`.github/workflows/apk.yml`), APK signé publié dans les Releases. Secrets requis : `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASS`. Pont JavaScript `MondeAndroid` (`savePdf`, `saveFile`, `shareText`) et détection de capture (Android 14+, permission `DETECT_SCREEN_CAPTURE`) appelant `window.onMondeScreenshot` |
 
 ## 3. Modèle de données et moteur (ne pas casser)
 
@@ -49,9 +49,11 @@
 - Profil et avatar (`quiz_profile_v1`), thème clair ou sombre, actualités (`NEWS`).
 - Sauvegarde et restauration de la progression par code ou fichier (`fxBackup`, `FX_KEYS`).
 - Bouton de signalement d'erreur sous la question (`REPORT_FORM`).
-- Partage d'une question : `fxShareQ` utilise `navigator.share` avec repli (code vers la ligne 12745).
+- Partage d'une question : un bouton « Partager » ouvre une fenêtre de choix (avec ou sans réponse et explication). `fxShareAsk` (fenêtre), `fxShareQ(avec)` (texte, `navigator.share` avec repli). Dans l'APK : `MondeAndroid.shareText`.
 - Partage du défi du jour via WhatsApp uniquement (`fxShare`).
-- Export PDF intégré avec page « Sommaire » (ligne ~12124). Le code appelle `MondeAndroid.savePdf` s'il existe.
+- Export PDF intégré (`FXP`) : page « Sommaire », filigrane « MON D.E » en diagonale, lien officiel en pied de page, sommaire cliquable et signets (PDF à plusieurs sections). Le code appelle `MondeAndroid.savePdf` s'il existe.
+- Disposition ordinateur (≥ 900 px) dans `<style id="fx-desktop">`, raccourcis clavier (script en fin de `index.html`).
+- Bandeau de capture d'écran `#fx-shot` (`window.onMondeScreenshot`), actif seulement dans l'APK Android 14+.
 
 ## 5. Décisions confirmées par le propriétaire
 
@@ -61,17 +63,21 @@
 - Le moteur n'est pas modifié sans demande.
 - Les travaux de développement du cahier des charges sont reportés après le D.E (décision du cahier du 2026-12-06). Le D.E est prévu le 2026-12-12 (valeur du code, à confirmer).
 - Application Android : on repart du dépôt existant `Le450/mon_de-apk` (WebView). Le projet Capacitor étudié le 2026-12-07 est abandonné (doublon). Pas de compte Play Console pour l'instant.
+- Lien officiel dans les PDF et les partages : https://le450.github.io/quiz-de-26/.
+- Filigrane des PDF : le nom de l'application « MON D.E » (texte, pas de logo graphique).
+- Partage d'une question : un seul bouton avec choix « avec » ou « sans » réponse (les deux boutons ont été supprimés).
+- Détection de capture : réalisée seulement sur Android 14+ dans l'APK. Le téléphone du propriétaire est sous Android 15.
 - Le côté natif Android (pont `MondeAndroid`) vit dans `mon_de-apk`. Le site l'appelle depuis `index.html`. Garder les deux synchronisés.
 
 ## 6. Cahier des charges (version de travail du 2026-12-06)
 
 | Réf. | Demande | Constat dans le code |
 |---|---|---|
-| 4.1 | Bouton « Partager » natif sur chaque question (WhatsApp, Gemini, Claude, ChatGPT, Messenger, Telegram, SMS) avec intitulé, propositions, bonne réponse selon réglages, nom et lien | Partage natif de question présent. Réponse et explication non incluses (le texte dit « sans la réponse »). Choix à confirmer |
+| 4.1 | Bouton « Partager » natif sur chaque question avec intitulé, propositions, bonne réponse selon réglages, nom et lien | Fait : bouton unique, choix avec ou sans réponse, nom et lien. Poussé : non (version locale). Test sur téléphone : À confirmer |
 | 4.2 | Téléchargement réel des PDF dans la version installée (Téléchargements, confirmation, ouvrir, partager) | Téléchargement par lien `download` et crochet `MondeAndroid.savePdf`. Côté natif dans `mon_de-apk` (workflow actif depuis le 2026-12-07). Enregistrement dans Téléchargements et boîte Ouvrir/Partager validés sur téléphone par le propriétaire |
-| 4.3 | Filigrane graphique discret sur chaque page PDF, nom et lien de l'app | Aucun filigrane trouvé. À faire |
-| 4.4 | Sommaire cliquable et signets dans les PDF | Page « Sommaire » présente. Aucun lien interne ni signet trouvé. À faire |
-| 4.5 | Détection de capture d'écran (secondaire) | Non commencé. Faisabilité à étudier. Ne pas promettre |
+| 4.3 | Filigrane discret sur chaque page PDF, nom et lien de l'app | Fait (texte « MON D.E » en diagonale + lien en pied). Poussé dans `e9c00ac`. Test sur téléphone : À confirmer |
+| 4.4 | Sommaire cliquable et signets dans les PDF | Fait pour les PDF à plusieurs sections. Poussé dans `e9c00ac` |
+| 4.5 | Détection de capture d'écran (secondaire) | Code écrit pour Android 14+ (APK). Impossible sur web et PWA. Non poussé, non testé |
 | 5 | Paiement unique pour les résumés (Paystack ou Flutterwave, tests Sandbox) | Non commencé. Taux de 1,95 % et 2,5 % HT non vérifiés : ne pas utiliser |
 | 3 | Espace « Réviser » (fiches par matière, chapitre, leçon, questionnaires, compositions) | À confirmer : l'état exact n'est pas établi dans le code |
 
@@ -96,17 +102,15 @@
 
 ## 9. Idées encore à étudier (non décidées)
 
-- Détection des captures d'écran.
+- Détection de capture sur Android 13 ou moins (non prévue).
 - Choix de l'agrégateur de paiement (Paystack, Flutterwave ou autre).
-- Publication sur le Play Store (compte Play Console, format AAB, politique Google sur les applications WebView : À vérifier).
-- Inclure ou non la bonne réponse dans le partage d'une question.
-- Logo, couleurs et motif du filigrane.
+- Publication sur le Play Store (compte Play Console, format AAB, niveau d'API cible exigé : À vérifier, politique Google sur les applications WebView : À vérifier).
+- Logo graphique pour le filigrane (le propriétaire a choisi le nom en texte pour l'instant).
 - Nom de domaine propre.
 
 ## 10. Informations à confirmer
 
-- Adresse officielle définitive à afficher dans les PDF et les partages.
-- Nature de l'application installée (PWA, APK ou autre).
+- Nature de l'application distribuée au public (PWA, APK ou autre).
 - Date et heure exactes du D.E (le code indique le 2026-12-12 à 6 h).
 - Budget prévisionnel et tarifs actuels des agrégateurs.
 - État réel de l'espace « Réviser ».
