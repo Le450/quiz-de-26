@@ -11957,8 +11957,10 @@ const FXP = (() => {
     GREY = "0.4 0.4 0.4",
     DG = "0.27 0.27 0.27",
     BOX = "0.945 0.961 0.957";
-  function build(o) {
-    const pages = [];
+  function build(o, sp) {
+    const pages = [],
+      links = [],
+      secStart = [];
     let ops = null,
       y = 0,
       docTitle = enc(o.docTitle || o.title || "");
@@ -12091,8 +12093,8 @@ const FXP = (() => {
         draw: (y0) => L.forEach((l, k) => txt(MX, y0 - z - k * ld + 2, 2, z, l, cl + " rg")),
       };
     }
-    function line(t, z, cl, ld, f) {
-      const L = wrap(t, f || 1, z, CW);
+    function line(t, z, cl, ld, f, mw) {
+      const L = wrap(t, f || 1, z, mw || CW);
       return {
         h: L.length * ld,
         draw: (y0) => L.forEach((l, k) => txt(MX, y0 - z - k * ld + 2, f || 1, z, l, cl + " rg")),
@@ -12125,9 +12127,22 @@ const FXP = (() => {
         head("Sommaire", 13, 18, "0.1 0.1 0.1", 4),
       ]);
       sects.forEach((s, k) => {
-        place([
-          line(k + 1 + ". " + s.title + "  (" + s.qs.length + " q)", 10.5, "0.1 0.1 0.1", 18),
-        ]);
+        const tl = line(
+          k + 1 + ". " + s.title + "  (" + s.qs.length + " q)",
+          10.5,
+          "0.1 0.1 0.1",
+          18,
+          1,
+          CW - 34,
+        );
+        const base = tl.draw;
+        tl.draw = (y0) => {
+          base(y0);
+          const pg = sp ? String(sp[k] + 1) : "";
+          if (pg) txt(PW - MX - wd(pg, 1, 10.5), y0 - 10.5 + 2, 1, 10.5, pg, GREY + " rg");
+          links.push({ p: pages.length - 1, x: MX, y: y0 - tl.h, w: CW, h: tl.h, d: k });
+        };
+        place([tl]);
       });
       np();
     } else
@@ -12145,6 +12160,7 @@ const FXP = (() => {
     let fresh = multi;
     sects.forEach((s, si) => {
       if (multi && si > 0) np();
+      secStart[si] = pages.length - 1;
       if (multi)
         place([
           head(s.title, 15, 20, TEAL, 2),
@@ -12154,15 +12170,38 @@ const FXP = (() => {
       const lc = { v: null };
       s.qs.forEach((q, k) => place(qBlock(q, k + 1, o.avec, lc), true));
     });
+    if (multi && !sp) return build(o, secStart);
     // assemblage
     const N = pages.length;
+    const URL_ = typeof FX_URL === "string" ? FX_URL : "https://le450.github.io/quiz-de-26/";
+    const urlTxt = URL_.replace(/^https?:\/\//, "").replace(/\/$/, "");
+    const urlW = wd(urlTxt, 1, 8);
+    pages.forEach((_, k) => links.push({ p: k, x: MX, y: 20, w: urlW, h: 12, u: URL_ }));
+    const annBase = 7 + 2 * N,
+      byPage = pages.map(() => []);
+    links.forEach((l, j) => byPage[l.p].push(j));
+    const outRoot = annBase + links.length,
+      hasOut = multi && sects.length > 0;
+    const WMW = wd("MON D.E", 2, 96);
+    const wm =
+      "q 0.7071 0.7071 -0.7071 0.7071 " +
+      (PW / 2).toFixed(2) +
+      " " +
+      (PH / 2).toFixed(2) +
+      " cm BT 0.95 g /F2 96 Tf " +
+      (-WMW / 2).toFixed(2) +
+      " -34 Td (MON D.E) Tj ET Q\n";
     let out = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n";
     const offs = [];
     const add = (b) => {
       offs.push(out.length);
       out += offs.length + " 0 obj\n" + b + "\nendobj\n";
     };
-    add("<< /Type /Catalog /Pages 2 0 R >>");
+    add(
+      "<< /Type /Catalog /Pages 2 0 R" +
+        (hasOut ? " /Outlines " + outRoot + " 0 R /PageMode /UseOutlines" : "") +
+        " >>",
+    );
     const kids = pages.map((_, k) => 7 + 2 * k + " 0 R").join(" ");
     add("<< /Type /Pages /Kids [" + kids + "] /Count " + N + " >>");
     ["Helvetica", "Helvetica-Bold", "Helvetica-Oblique"].forEach((f) =>
@@ -12181,12 +12220,18 @@ const FXP = (() => {
         (k + 1) +
         " / " +
         N +
+        ") Tj ET BT " +
+        TEAL +
+        " rg /F1 8 Tf " +
+        MX +
+        " 22 Td (" +
+        esc(urlTxt) +
         ") Tj ET 0.8 G 0.5 w " +
         MX +
         " 46 m " +
         (PW - MX) +
         " 46 l S";
-      const body = p.join("\n") + "\n" + ft;
+      const body = wm + p.join("\n") + "\n" + ft;
       add(
         "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " +
           PW +
@@ -12194,10 +12239,53 @@ const FXP = (() => {
           PH +
           "] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents " +
           (8 + 2 * k) +
-          " 0 R >>",
+          " 0 R" +
+          (byPage[k].length
+            ? " /Annots [" + byPage[k].map((j) => annBase + j + " 0 R").join(" ") + "]"
+            : "") +
+          " >>",
       );
       add("<< /Length " + body.length + " >>\nstream\n" + body + "\nendstream");
     });
+    links.forEach((l) => {
+      const rc =
+        "[" +
+        l.x.toFixed(2) +
+        " " +
+        l.y.toFixed(2) +
+        " " +
+        (l.x + l.w).toFixed(2) +
+        " " +
+        (l.y + l.h).toFixed(2) +
+        "]";
+      add(
+        "<< /Type /Annot /Subtype /Link /Rect " +
+          rc +
+          " /Border [0 0 0] " +
+          (l.u
+            ? "/A << /S /URI /URI (" + esc(l.u) + ") >>"
+            : "/Dest [" + (7 + 2 * secStart[l.d]) + " 0 R /Fit]") +
+          " >>",
+      );
+    });
+    if (hasOut) {
+      const n = sects.length;
+      add("<< /Type /Outlines /First " + (outRoot + 1) + " 0 R /Last " + (outRoot + n) + " 0 R /Count " + n + " >>");
+      sects.forEach((s, k) =>
+        add(
+          "<< /Title (" +
+            esc(enc(s.title)) +
+            ") /Parent " +
+            outRoot +
+            " 0 R" +
+            (k > 0 ? " /Prev " + (outRoot + k) + " 0 R" : "") +
+            (k < n - 1 ? " /Next " + (outRoot + k + 2) + " 0 R" : "") +
+            " /Dest [" +
+            (7 + 2 * secStart[k]) +
+            " 0 R /Fit] >>",
+        ),
+      );
+    }
     const xr = out.length;
     out +=
       "xref\n0 " +
@@ -12739,22 +12827,33 @@ end = function () {
     b.onclick = fn;
     return b;
   }
-  window.fxShareQ = async function () {
+  window.fxShareQ = async function (avec) {
     const q = Qs && Qs[i];
     if (!q) return;
     const tf = typeof ft === "function" && ft(i);
     let c = q[4] ? tx(q[4]) : "";
     if (c.length > 500) c = c.slice(0, 500).replace(/\s+\S*$/, "") + "…";
     const opts = tf ? "Vrai ou Faux ?" : q[1].map((o, k) => L[k] + ". " + tx(o)).join("\n");
+    let ans = "";
+    if (avec) {
+      ans = String(q[2] || "")
+        .split("")
+        .map((ch) => "ABCDEFGH".indexOf(ch))
+        .filter((k) => k >= 0 && q[1][k] != null)
+        .map((k) => (tf ? tx(q[1][k]) : L[k] + ". " + tx(q[1][k])))
+        .join(" ; ");
+    }
     const t =
       "🩺 Question de révision D.E infirmier\n\n" +
       (c ? c + "\n\n" : "") +
       tx(q[0]) +
       "\n" +
       opts +
-      "\n\nTa réponse ? Entraîne-toi sur MON D.E :";
+      (avec
+        ? "\n\n✅ Réponse : " + ans + (q[3] ? "\n💡 " + tx(q[3]) : "") + "\n\nRévise avec MON D.E :"
+        : "\n\nTa réponse ? Entraîne-toi sur MON D.E :");
     try {
-      gaTrack("partage_question", { titre: String(ttl || "") });
+      gaTrack("partage_question", { titre: String(ttl || ""), avec: avec ? 1 : 0 });
     } catch (e) {}
     if (navigator.share) {
       try {
@@ -12768,7 +12867,7 @@ end = function () {
     window.fxQTxt = full;
     fxModal(
       "fx-shq",
-      `<h2>Partager la question</h2><p>Envoie-la à tes amis sans la réponse, pour voir qui trouve.</p><a class="b" style="text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(full)}" target="_blank" rel="noopener noreferrer" onclick="fxModalClose('fx-shq')">Envoyer sur WhatsApp</a><button class="b g" onclick="fxCopyQ()">Copier le texte</button><button class="b g" onclick="fxModalClose('fx-shq')">Fermer</button>`,
+      `<h2>Partager la question</h2><p>${avec ? "Envoie-la à tes amis avec la réponse et l'explication." : "Envoie-la à tes amis sans la réponse, pour voir qui trouve."}</p><a class="b" style="text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(full)}" target="_blank" rel="noopener noreferrer" onclick="fxModalClose('fx-shq')">Envoyer sur WhatsApp</a><button class="b g" onclick="fxCopyQ()">Copier le texte</button><button class="b g" onclick="fxModalClose('fx-shq')">Fermer</button>`,
     );
   };
   window.fxCopyQ = function () {
@@ -12844,7 +12943,10 @@ end = function () {
     const ex2 = typeof examActive !== "undefined" && examActive;
     const tl = document.createElement("div");
     tl.className = "fx-tools";
-    if (!ex2) tl.append(tool("s", "share", "Partager", fxShareQ));
+    if (!ex2) {
+      tl.append(tool("s", "share", "Partager", () => fxShareQ(false)));
+      tl.append(tool("s", "share", "Partager + réponse", () => fxShareQ(true)));
+    }
     tl.append(
       tool("r", "flag", "Signaler", () => {
         const l = document.createElement("a");
