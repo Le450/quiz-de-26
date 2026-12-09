@@ -2689,49 +2689,6 @@ main > p { margin: 22px 0 8px; }
   margin: 0 0 18px;
 }
 </style>
-<style id="fx-desktop">
-/* Capture d'écran détectée : bandeau de partage */
-#fx-shot {
-  position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  max-width: 520px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
-  background: var(--card);
-  color: var(--fg);
-  border: 1px solid var(--ac);
-  border-radius: 14px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
-  z-index: 9999;
-  font-size: 14px;
-}
-#fx-shot span { flex: 1; font-weight: 600; }
-#fx-shot .b { margin: 0; padding: 9px 12px; font-size: 13.5px; }
-/* Ordinateur : lisibilité, survol, focus clavier */
-.o:focus-visible, .b:focus-visible, .fx-tl:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) {
-  .o { transition: border-color 0.12s, background 0.12s; }
-  .o:not(.ok):not(.ko):hover { border-color: var(--ac); }
-  .b:hover:not(:disabled) { filter: brightness(1.07); }
-  .sub:has(+ .bar)::after { content: " · Clavier : A à D (ou V / F) pour répondre, Entrée pour valider et continuer"; }
-}
-@media (min-width: 900px) {
-  main { max-width: 780px; padding: 28px 24px 56px; }
-  body { font-size: 17px; }
-  .card { padding: 20px 22px; }
-  .o { padding: 13px 16px; }
-  .ctx { font-size: 15px; }
-  .fx-tools .fx-tl { min-height: 60px; font-size: 12.5px; }
-}
-@media (min-width: 1400px) {
-  main { max-width: 860px; }
-}
-</style>
 <style>.att-tile{background:#fdecec!important;border:2px solid #d93025!important}.att-tile b{color:#c5221f}.att-tile small{color:#8a1c14}.att-it{background:#fdecec!important;border-left:4px solid #d93025!important;color:#c5221f!important;font-weight:700}.att-it svg{stroke:#d93025!important}.att-it small{display:block;font-weight:400;color:#8a1c14}.att-hero{background:#d93025!important;color:#fff!important}.att-hero .tag,.att-hero h1,.att-hero div{color:#fff!important}@media (prefers-color-scheme:dark){.att-tile{background:#3a1512!important}.att-tile b{color:#ff8a80}.att-tile small{color:#ffb4ab}}</style></head><body><canvas id="confetti-canvas"></canvas><div id="hdr"></div><main id="a"><div class="fx-splash" role="status"><b>MON D.E</b><span>Chargement des questions…</span><i></i></div></main><div id="toast"></div>
 <script>
 const CX=["ÉTUDE DE CAS N°1. Après l'inauguration du Centre de Santé Urbain de Zaranou le 28 janvier 2022, vous avez pris service le 04 mars 2022 pour mener les activités de soins de santé. La population de l'aire sanitaire de cette structure de santé a été estimée à 58676 habitants au 31/12/2020 et à 60142 habitants au 01/01/2022. Au mois de décembre 2022, le Directeur départemental entreprend une activité de monitorage pour principale difficulté le fonctionnement de votre structure de santé couplée avec une évaluation des activités au titre de l'année 2022. Les principales données collectées pour cette évaluation sont présentes dans le tableau : 1) Intéressement annuel du personnel : 216 000 FCFA ; 2) Taux de couverture annuel du VPO en routine : 70 % ; 3) Taux d'utilisation du Penta en routine : 80 % ; 4) Cas de pathologies : 556 ; autres lignes du tableau : [À compléter].","Vous êtes infirmier diplômé d'État au service des grands brûlés du CHU de Cocody à Abidjan. À votre garde, vous recevez Monsieur Belem TINTO, 57 ans, domicilié au quartier Mossikro dans la commune d'Attécoubé et propriétaire d'une maison de transfert de devise. Il est aussi suivi pour diabète à l'INSP d'Adjamé. Il est reçu dans votre service pour brûlure par électrocution. L'examen clinique pratiqué par l'interne de service évalue les lésions à 35% de la surface corporelle de M. TINTO selon la table de Lund et Browder. Pendant l'exploration des différents appareils chez M. BELEM, l'interne de service découvre une hypertrophie bénigne de la prostate. En outre, l'examen de laboratoire révèle un taux d'hémoglobine à 5g/dl de sang. En outre, M. BELEM demande avec insistance la présence de sa secrétaire particulière afin de lui donner des directives pour un meilleur fonctionnement de son entreprise. L'interne institue une réanimation médicale basée sur le remplissage vasculaire avec de solutés avec une quantité estimée à 12 000 ml les deux premiers jours de la prise en charge en fonction de la surface corporelle brûlée.","CAS CLINIQUE 1. L'équipe du Centre de Santé Rural de Gnimpleu réalise le monitorage des consultations curatives (CSC) sur un semestre. La population totale annuelle est de 8 000 habitants, dont 6 400 résidents dans le rayon de 10 km. Au cours du semestre, 2 400 personnes distinctes ont eu au moins un contact curatif avec l'ESPC ; parmi ces consultants, 1 800 ont reçu un traitement et payé le prix correct ; parmi ces 1 800, 1 500 ont en outre été traités selon les directives nationales avec des médicaments bien conservés et non périmés. Un dossier individuel révèle un traitement facturé correctement mais délivré avec un médicament périmé. À la veille du monitorage, le solde bancaire est de 1 000 000 F CFA, dont 600 000 F CFA correspondent à des recettes du semestre monitoré déjà déposées ; le solde intègre les intérêts et agios pertinents. Les RVME justifiées par reçus sont de 400 000 F CFA et les RCAS de 600 000 F CFA. Les DO retenues dans le plan d'affectation sont de 700 000 F CFA. Les montants bancaires et les recettes sont fournis selon les conventions du support, sans supposer que la SAB et le FR représentent une même masse financière.","CAS CLINIQUE N°2. Stagiaire au CHR de Man, pendant votre permanence alors que l'infirmier s'est retiré pour sa pause déjeuner, vous recevez monsieur Gbê. Voici les faits rapportés par celui-ci à l'interrogatoire : « Docteur, depuis près de dix jours je ne fais pas de selle ni de vent. En tout cas je sens un inconfort au ventre avec des douleurs vives. Vraiment docteur aidez-moi ça ne va pas, je ne veux pas mourir ! S'exclame-t-il en larme ».","Vous assurez la permanence de nuit aux urgences médicales de l'EPHR de Korhogo avec le major. Vous recevez FFF, 54 ans, marié, père de 4 enfants scolarisés dans une école privée dont les inscriptions n'ont pas été faites à ce jour. Il est amaigri, présente un état d'hébétude avec quelquefois un délire. Son tableau est fait aussi de diarrhée faite de selles fétides d'aspect jus de papaye. Température de 40 °C depuis plus de trois jours, ce qui a obligé l'infirmier à lui poser des vessies de glace. Pouls : 86 pulsations par minute. À l'ouverture de la bouche, langue saburrale (sale, pâteuse). Son épouse signale que FFF a été licencié de la SURCAF 2 où il occupait un poste de cadre supérieur. La maladie a débuté par des céphalées, des vertiges, l'insomnie avec un saignement endo-nasal.","Manogota, district sanitaire de Kong : centre de santé rural (un infirmier, une sage-femme). Population de l'aire au 31/12/2022 : 6000 habitants ; 60 % à moins de 5 km, 30 % entre 5 et 15 km. La moitié des habitants concernés par la stratégie avancée a bénéficié d'au moins trois séances pendant la période du deuxième monitorage 2022. En banque la veille du monitorage : 1 850 000 F, intérêts (42 500 F) et agios (12 800 F) compris. Recettes de la période : médicaments 530 000 F ; actes 325 600 F. Dépenses obligatoires du dispensaire et de la maternité : 528 100 F.","Village de KOMOEKRO : 3000 habitants au 01/01/2019 et 3125 au 31/12/2019 ; TAA constant jusqu'en 2020. En 2020 : 800 consultations ; 40 % de la population préfère le tradipraticien ; 70 % des 0-11 mois correctement vaccinés en RR (dont 5 ont fait la rougeole) ; recettes brutes de 5 000 000 F. Monitorage du 01/06 au 30/11/2020 : disponibilité des ressources 92 %, accessibilité géographique 80 %, utilisation 60 %, couverture adéquate 45 %, couverture effective 40 %.","M. Goly, 50 ans, père de 6 enfants, sa deuxième épouse à terme ; profession libérale, gagne son argent au jour le jour. Hospitalisé depuis 17 jours. Couché sur le dos, abdomen de batracien ; à la palpation, foie mobile comme un glaçon flottant ; pieds tuméfiés gardant le godet ; ictère. Boit plus de 40 g d'alcool par jour. Très anxieux et pensif, il oublie l'heure de sa ponction et de ses médicaments. Voisin de lit : M. Soro, 44 ans, chauffeur de taxi, père de 5 enfants dont 3 scolarisés (1 en classe d'examen), hospitalisé depuis 11 jours pour hépatite virale. Ce matin, M. Soro a l'air anxieux. M. Goly, alcoolique connu, est sous Lasilix 20 mg, 1 cp 2 fois par jour ; une ponction d'ascite est faite.","CAS CLINIQUE N°1. Stagiaire au service de chirurgie du CHR de Man, vous recevez pendant votre permanence l'enfant Kapen, 3 ans, pesant 14 kg, présentant une insuffisance cardiaque pour brûlure. Le bilan des lésions met en évidence : une brûlure de la face, une brûlure de la cuisse gauche jusqu'à la jambe homolatérale, une brûlure de la main gauche, une brûlure de la moitié inférieure du tronc antérieur. L'infirmier vous demande de l'aider à évaluer l'étendue de la brûlure selon la table de Lund et Browder.","CSR d'Akakro (district de Bongouanou) : 14 600 habitants en 2024, taux d'accroissement annuel 2,5 %. En 2026 : monitorage de la vaccination puis budgétisation. Solde bancaire la veille : 3 840 000 F, sans les intérêts (48 000 F) mais agios inclus (27 000 F). Recettes des médicaments : 35 % du solde avant mouvement ; recettes des actes : 45 % du solde après mouvement. Dépenses obligatoires : 1/5 des ressources propres. Penta : 620 doses inventoriées, dont 80 à PCV au point de rejet et 60 périmées. Dans l'année : BCG 800, Penta1 840, Penta2 720, Penta3 630, RR 600. HTA : 900 hypertendus connus début 2026, 420 nouveaux cas, 12 décès.","CHR de Man. Kapen Jans, 3 ans, 14 kg, admis pour brûlure. Lésions : face ; cuisse gauche jusqu'à la jambe homolatérale ; main gauche ; moitié inférieure du tronc antérieur. Table de Lund et Browder (1-4 ans) : tête 17 %, cou 2 %, tronc antérieur 13 %, tronc postérieur 13 %, une fesse 2,5 %, organes génitaux 1 %, un bras 4 %, un avant-bras 3 %, une main 2,5 %, une cuisse 6,5 %, une jambe 5 %, un pied 3,5 %.","Cas clinique : vous êtes chargé de l'encadrement clinique des étudiants stagiaires de l'INFAS. Lors de votre garde de 24 h, vous recevez, en tant que responsable des soins infirmiers du service des urgences chirurgicales du CHU, M. KOLA, 42 ans, 50 kg, polytraumatisé de la voie publique dans un état critique, évacué par les secours médicalisés des sapeurs-pompiers. Examens radiologiques : fracture du bassin ; fracture du 1/3 moyen de la diaphyse du fémur avec grande ouverture ; fracture du crâne.","CSR de Gnimpleu, monitorage semestriel des consultations curatives. Population annuelle : 8000 habitants, dont 6400 à moins de 10 km. Sur le semestre : 2400 personnes distinctes ont eu au moins un contact curatif ; 1800 ont reçu un traitement et payé le prix correct ; parmi elles, 1500 ont été traitées selon les directives, avec des médicaments bien conservés et non périmés. Veille du monitorage : solde bancaire 1 000 000 F, dont 600 000 F de recettes du semestre déjà déposées (intérêts et agios inclus). RVME justifiées : 400 000 F ; RCAS : 600 000 F ; DO retenues : 700 000 F. La SAB et le FR ne sont pas une même masse financière.","Après votre formation, vous êtes affecté(e) au centre de santé de Sinikosson où travaillent deux infirmiers et une sage-femme diplômé(e)s d'État. La population totale de ce centre de santé a été estimée à 5000 habitants au 31/12/2019 et à 5100 habitants au 1er/01/2021. Pendant l'année 2021, les données sanitaires suivantes ont été relevées dans ce village : 25 naissances enregistrées dont 04 mort-nés ; 105 cas de paludisme et 35 cas de diarrhées ; 03 décès des femmes enceintes dont 01 à la suite d'une chute sur la route du champ ; 06 femmes décédées dont 04 après 5 semaines de suites de couches et 02 après 7 semaines de suites de couches. Par ailleurs, le dispensaire et la maternité disposent de 18 lits et le ratio personnel infirmier/lit du dispensaire est de 0,2.","CHR de Man. Kapen, 3 ans, 14 kg, admis pour brûlure. Lésions : face ; cuisse gauche jusqu'à la jambe homolatérale ; main gauche ; moitié inférieure du tronc antérieur. Table de Lund et Browder (1-4 ans, valeurs standard, absente du sujet) : tête 17 %, cou 2 %, tronc antérieur 13 %, tronc postérieur 13 %, une fesse 2,5 %, organes génitaux 1 %, un bras 4 %, un avant-bras 3 %, une main 2,5 %, une cuisse 6,5 %, une jambe 5 %, un pied 3,5 %.","Village de Gbezôu. Population : 8000 hab. au 31/12/2019, 8400 au 01/01/2021. Année 2022 : 85 naissances dont 23 mort-nés ; 52 décès au total ; 0-7 jours : 8 décès (dont 3 tétanos néonatal) ; 8-27 jours : 6 ; 1-11 mois : 9 ; 12-48 mois : 15 ; paludisme : 5 (1-11 mois), 7 (12-48 mois) et 3 autres ; 11 décès maternels dont 2 par morsure de serpent, 3 au 43e jour et 5 au 48e jour après l'accouchement.","M. Yiého, 35 ans, agressé, aux urgences chirurgicales. T° 36,5°C, TA 90/70 mmHg, poids 85 kg, pouls 110/min. Le chirurgien note : abdomen tendu, douleurs abdominales diffuses, pâleur conjonctivale, soif intense, respiration superficielle, état général modérément altéré, suspicion de rupture de la rate. Prescription : sang total (1 flacon de 450 ml en 3 h 30), ceftriaxone 1 g x 2/jour IVD, Trabar 1 amp x 3/jour IM.","CHR de Man. Pendant la pause de l'infirmier, M. Gbê arrive en larmes : « Depuis près de dix jours je ne fais ni selle ni vent. Je sens un inconfort au ventre avec des douleurs vives. Aidez-moi, je ne veux pas mourir. »","Nouveau centre de santé rural de Nangakaha. Population totale du bassin de desserte : 15 500 habitants dont 4 550 pour Nangakaha. Le CSR est à 45 km de la Direction Départementale de la Santé et à 150 km de la Direction Régionale. Villages desservis (hors Nangakaha) : 15, dont 5 à moins de 5 km et 10 entre 5 et 15 km. En janvier : 15 femmes enceintes en Td1, 10 en Td2 ; 92 enfants de 0 à 23 mois dont 46 en Penta1, 19 en Penta2, 10 en Penta3, 11 en RR1 et 6 en RR2 ; 18 jeunes filles de 9 ans (HPV). Début de mois : aucun flacon entamé, 30 doses de Td, 100 de Penta, 30 de vaccin anti rougeoleux, 20 de HPV. Fin de janvier : aucun antigène restant.","CHR de Man, pendant la pause de l'infirmier. M. Gbé, en larmes : « Depuis près de dix jours je ne fais ni selle ni vent. Je sens un inconfort au ventre avec des douleurs vives. Aidez-moi, je ne veux pas mourir ! »","ÉTUDE DE CAS N°2. Vous avez été nouvellement affecté au Centre de Santé Urbain de Zaranou dans le district sanitaire d'Abengourou le 03 janvier 2023. À votre arrivée, le médecin-chef vous nomme responsable du service de vaccination du CSU de Zaranou en remplacement de l'infirmier responsable de cette activité, admis à son concours professionnel. Il vous demande de faire l'estimation des besoins en vaccins RR et des seringues. La population totale de l'aire sanitaire du CSU de Zaranou est estimée à 60142 habitants pour l'année 2023.","Étude de cas n° 2 : en service des grands brûlés du CHU de Cocody, vous recevez Mme Kouakou, 49 ans, 65 kg, 1,68 m, victime de brûlure au tronc antérieur, à la cuisse gauche et à l'organe génital. Hypertendue connue, sa TA est de 90/50 mmHg. Table de Lund et Browder (adulte) : tête 7 %, cou 2 %, tronc antérieur 13 %, tronc postérieur 13 %, une fesse 2,5 %, organes génitaux 1 %, un bras 4 %, un avant-bras 3 %, une main 2,5 %, une cuisse 9,5 %, une jambe 7 %, un pied 3,5 %.","Service des grands brûlés, CHU de Cocody. M. TT, 1,75 m, diabétique connu, brûlé par gaz domestique sur 25 % de la surface corporelle (table de Lund et Browder). Il a aussi une fracture du fémur et des lésions du crâne dues à sa chute. Âge + SCB = 70 (Baux). Réanimation : remplissage et transfusion. Sur les deux premiers jours : 7800 ml de solutés et 1200 ml de sang total ; objectif transfusionnel : 9 g/dl.","M. Kokomo, hospitalisé depuis quelques jours pour appendicectomie, se plaint ce matin d'une douleur vive à l'aine droite. Il présente une tuméfaction dure, non expansive et non impulsive à la toux. Il dit : « Chaque fois que cette masse apparaît, il suffit de me coucher et ça disparaît ; je n'ai jamais eu mal. »","Situation 1 : M. KOUASSI Jean, 32 ans, admis aux urgences médicales de l'EPHR de Man pour fièvre depuis trois jours, céphalées, vomissements et altération de l'état général. Température 40 °C ; deux convulsions généralisées avant l'arrivée. Il est obnubilé et répond mal. TDR du paludisme : ligne en fenêtre C et ligne faible en fenêtre T. Microscopie non disponible immédiatement.","M. Fall, 26 ans, urgences chirurgicales du CHU de Treichville : douleur abdominale en coup de poignard, nausées, vomissements, TA 90/50 mmHg, pouls 110/min, fièvre 39,5°C, anémie et amaigrissement modéré. Le chirurgien l'opère dans 2 jours. Prescriptions : transfusion, réanimation hydroélectrolytique, antibiothérapie, aspiration digestive.","Étude de cas 1 : bilan sanitaire annuel de la localité de Zagoué, année 2025. 18 000 habitants au 1er janvier et 18 600 au 31 décembre ; 549 naissances vivantes ; 183 décès toutes causes ; solde migratoire +234. Paludisme : 366 nouveaux cas (aucun cas ancien au début), dont 11 décès. 22 décès de moins d'un an ; 2 décès maternels ; 3 660 femmes en âge de reproduction.","Étude de cas 2 : service des grands brûlés de l'EPHN de Cocody. Mme KOUAKOU, 49 ans, 65 kg, 168 cm, brûlée au tronc antérieur, à la cuisse gauche et à l'organe génital. Hypertendue connue, TA 90/50 mmHg. Table de Lund et Browder adulte (valeurs standard, absente du sujet) : tête 7 %, cou 2 %, tronc antérieur 13 %, tronc postérieur 13 %, une fesse 2,5 %, organes génitaux 1 %, un bras 4 %, un avant-bras 3 %, une main 2,5 %, une cuisse 9,5 %, une jambe 7 %, un pied 3,5 %.","Accident de la voie publique : M. Zada, commerçant, est transféré à l'hôpital. Le médecin constate des scalps et un hématome frontal ; M. Zada est inconscient. La radiographie montre une embarrure.","ÉTUDE DE CAS N°2. Vous avez été nouvellement affecté au Centre de Santé Urbain de Zaranou dans le district sanitaire d'Abengourou le 03 janvier 2023. À votre arrivée, le médecin-chef vous nomme responsable du service de vaccination du CSU de Zaranou en remplacement de l'infirmier responsable de cette activité, admis à son concours professionnel. Il vous demande de faire l'estimation des besoins en vaccins RR et des seringues. La population totale de l'aire sanitaire du CSU de Zaranou est estimée à 60142 habitants pour l'année 2023. Avant la commande, la quantité en stock en vaccin RR était de 180 doses (flacons de 10 doses), de 300 seringues injectables et de 140 seringues à dilution.","Mlle Daména, 27 ans, 90 kg, victime d'une collision entre deux véhicules. Aucune lésion corporelle externe ; douleur abdominale, tachypnée superficielle, tension artérielle basse, soif intense, sueurs froides profuses, bombement du cul-de-sac de Douglas au toucher rectal. Le chirurgien pose le diagnostic de contusion abdominale.","CSU de VANIEFLA (district de ZUENOULA), service pris le 16/10/2014. Population de 8334 habitants au 01/01/2011, taux d'accroissement annuel constant de 2 %. Bilan 2015 : 125 naissances vivantes ; 18 décès d'enfants dont 2 à leur premier anniversaire ; 56 décès d'adultes ; maladies dominantes : malnutrition, fièvre typhoïde, IRA, paludisme, dysenterie amibienne.","Étude de cas 3 : monitorage d'un ESPC sur 183 jours. Population cible 600 personnes ; ressources disponibles 162 jours ; 480 ont un accès géographique facile ; 360 ont utilisé le service au moins une fois ; 210 ont reçu toutes les prestations requises ; 180 les ont reçues avec la qualité conforme aux normes.","Étude de cas 2 : centre de santé rural de Zagoué, besoins en Penta. Population cible annuelle 960 enfants ; objectif 100 % ; 3 contacts ; perte 20 % ; période d'un mois ; marge de sécurité 25 %. Stock utilisable : 75 doses. Mois précédent : 400 doses sorties, 320 administrées. Cohorte terminée : 240 enfants en Penta1, 192 en Penta3.","Vous êtes de garde au service de médecine au CHR d'Abengourou en qualité d'Infirmier Diplômé d'État. Vous recevez Monsieur KODJO Paulin, cultivateur âgé de 47 ans. Il présente une raideur de la nuque, un trismus, une fièvre. Depuis son entrée à l'hôpital il y a deux jours, il n'a reçu aucun soin d'hygiène et de confort. Monsieur KODJO pèse 60 kilogrammes avec une taille de 1,58 mètres.","Centre de santé de Sinikosson : deux infirmiers et une sage-femme. Population : 5000 habitants au 31/12/2019 et 5100 au 01/01/2021. En 2021 : 25 naissances dont 4 mort-nés ; 105 cas de paludisme, 35 de diarrhée ; 3 décès de femmes enceintes (dont 1 par chute) ; 6 femmes décédées en suites de couches (4 à 5 semaines, 2 à 7 semaines). Dispensaire + maternité : 18 lits ; ratio infirmiers/lit du dispensaire : 0,2.","Étude de cas 4 : budget d'un ESPC. Recettes brutes du semestre 2 400 000 FCFA. Recettes de vente de médicaments essentiels (RVME) 750 000 FCFA ; versement supplémentaire de 70 000 FCFA sans reçu. Dépenses obligatoires 1 500 000 FCFA. Solde en banque 2 450 000 FCFA, intérêts compris, agios exclus, SAB déposée incluse. Aucun autre mouvement.","CAS CLINIQUE 2. Dans le Centre de Santé de Zranwopleu, Monsieur KONAN, l'infirmier Chef de poste a fait sortir 200 doses de Penta durant le mois et 180 doses ont été administrées. Pour le mois suivant, le besoin théorique (BT) est de 400 doses ; le stock de sécurité pour les vaccins est de 25 % du BT et le stock utilisable déjà disponible est de 120 doses. Toutes les quantités sont exprimées en doses.","L'enfant VEY est né à la maternité rurale de Bao le 14 février 2024, accouchement normal. Sa mère KOMI a été dépistée séropositive au VIH la veille de Noël 2023 lors de sa 1re CPN et mise sous TARV le même jour, sans bilan initial ni charge virale pendant la grossesse. Sur conseil de la sage-femme, l'enfant n'a pas été mis au sein.","CHU de Treichville. M. Sangaré, 45 ans, 1,70 m : très affaibli, langue pâteuse, céphalées et douleurs diverses ; refuse de manger. T 40 °C, TA 11/7 cmHg, pouls 100/min.","M. Zoro, 48 ans, 50 kg pour 1,70 m, présente une hémorragie digestive haute, un ictère et une anémie. Il consomme du koutoukou (boisson alcoolisée locale) et a deux épouses. Prescription : transfusion de sang isogroupe isorhésus de 476 ml en 3 h 30, une ampoule de vitamine K1 en IM.","CSU de Beganssou (district de Dimbokro). M. KKB, 45 ans, célibataire, agent de salubrité à la mairie. Motif : céphalées, insomnie, fièvre, vertiges, vomissements, diarrhée « jus de papaye » depuis trois jours. Examen : T 40 °C ; gargouillement de la fosse iliaque droite ; pouls 70/min ; langue sale ; TA 120/70 mmHg ; FR 18/min.","M. Goly, 50 ans, père de 6 enfants, sa deuxième épouse à terme ; profession libérale, gagne son argent au jour le jour. Hospitalisé depuis 17 jours. Couché sur le dos, abdomen de batracien ; à la palpation, foie mobile comme un glaçon flottant ; pieds tuméfiés gardant le godet ; ictère. Boit plus de 40 g d'alcool par jour. Très anxieux et pensif, il oublie l'heure de sa ponction et de ses médicaments.","Centre de santé de Djamanasso : 6500 habitants au 31/12/2024, taux d'utilisation du penta 98 %, couverture annuelle des 0-23 mois 90 %. Doses 2024 : VPO0 135, VPO3 130, Penta1 132, Penta3 130, RR1 120.","M. KOFFI, 58 ans, hypertendu connu mal suivi, est amené aux urgences à 3 h du matin pour une difficulté respiratoire brutale. Il est assis au bord du lit, angoissé, couvert de sueurs, et crache une mousse rosée. TA : 190/110 mmHg ; pouls : 120/min ; fréquence respiratoire : 36 cycles/min ; SpO2 : 86 %.","Garde au service de médecine du CHR d'Abengourou. M. KODJO Paulin, 47 ans, cultivateur : raideur de la nuque, trismus, fièvre. Depuis son entrée il y a deux jours, il n'a reçu aucun soin d'hygiène et de confort. Poids 60 kg, taille 1,58 m.","Enfant SV, 5 ans, vu dans un centre de santé rural : vomissements et fièvre depuis 3 jours malgré l'Efferalgan 250 mg ; yeux révulsés ; T° 39,5 ; conjonctives et paumes très pâles ; poids 13 kg ; toux modérée sans tirage, sans battement des ailes du nez. Le TDR réalisé est positif.","Songori, village de 5000 habitants en 2011, taux d'accroissement de 3,8 %. En 2013 : 155 cas de paludisme chez les enfants de 0 à 5 ans, dont 26 décès ; 25 % des enfants de 0 à 11 mois ont eu une diarrhée, avec rupture de SRO.","Vous êtes l'infirmier responsable du centre de santé rural de Bonoua-Kouassikro. La population de l'aire sanitaire est de 12 000 habitants. Les enfants de 0 à 11 mois représentent 3 % de la population. En 2025, 306 enfants ont reçu le Penta 1 et 270 ont reçu le Penta 3.","Voisin de lit : M. Soro, 44 ans, chauffeur de taxi, père de 5 enfants dont 3 scolarisés (1 en classe d'examen), hospitalisé depuis 11 jours pour hépatite virale. M. Soro a été admis en période pré-ictérique. Il a contracté l'hépatite lors d'une transfusion pour anémie post-hémorragique : Hb 7 g/dl, poids 60 kg, Hb désirée 14 g/dl.","CSU de Sikolo. Population de l'aire sanitaire au 31/12/2022 : 15 000 habitants. Estimation des vaccins RR et BCG pour le premier trimestre de vaccination de routine 2023.","M. Alfred, 27 ans, étudiant, consulte à l'hôpital général de Koumassi : alcoolisme, tabagisme, toxicomanie. T° 38,8°C, céphalées depuis 8 jours, altération de l'état général, ictère cutanéo-muqueux, asthénie, arthralgies, douleur de l'hypochondre droit. Dépistage VIH positif.","Le nourrisson YAO, 8 mois, 8 kg, est amené au centre de santé pour une diarrhée liquide évoluant depuis 2 jours. Il est agité et irritable, a les yeux enfoncés et boit avec avidité. Le pli cutané s'efface lentement.","CS de Zranwopleu : l'ICP a sorti 200 doses de Penta dans le mois ; 180 ont été administrées. Mois suivant : besoin théorique (BT) 400 doses ; stock de sécurité 25 % du BT ; stock utilisable disponible 120 doses.","M. KOUAME Oi Kouamé, 60 ans, planteur, alcoolique et fumeur connu, souffre d'une tuberculose pulmonaire. Immunocompétent, il est hospitalisé en médecine au CHR d'Abengourou, avec un état d'hygiène lamentable.","M. KOUAME Oi Kouamé, 60 ans, planteur, alcoolique et fumeur connu, souffre d'une tuberculose pulmonaire. Immunocompétent, il est sous votre responsabilité dans le service de médecine au CHR d'Abengourou avec un état d'hygiène lamentable.","Étude du milieu à Akouré : 3500 habitants au 31/12/2016, TAA de 3,5 %. Les enfants de 0 à 11 mois ne sont pas correctement vaccinés contre le DTC+HepB+Hib à cause d'une rupture mal estimée.","Situation 2 : M. GUE Pascal, 52 ans, diabétique, présente sueurs, tremblements, pâleur et troubles de la parole. Il est conscient et peut avaler. Après correction de l'épisode, un projet de soins infirmiers est envisagé.","Homme de 50 ans aux urgences pour hépatite aiguë : aucun traitement au long cours, ni alcool, ni tabac, ni voyage ; évolue ensuite vers une cirrhose décompensée avec ascite tendue et trouble de la coagulation.","ÉTUDE DE CAS. Enfant né normalement à 31 semaines d'aménorrhée, 1re heure : APGAR 4 puis 6 à 5 mn ; respiration à plus de 60/mn avec geignement ; poids 1200 g, taille 44 cm, PC 30 cm ; plante des pieds peu striée ; l'oreille garde le pli cutané.","CSR de Bêwoh : 200 enfants de 0 à 11 mois au 31/12/2020. Estimations de vaccin VAA pour la routine, avec un taux d'utilisation de 80 %.","Nouveau-né GG, sexe masculin, âgé de 5 jours, vit avec sa mère à Grand Yapo. La mère fait les soins du cordon avec une décoction de plante traditionnelle. L'examen somatique est normal. La réalité personnelle de GG comporte :","Étude de cas n° 1 : l'enfant KONAN Fréjus, 15 ans, tombe d'un manguier. On constate qu'il ne peut mouvoir ni les deux membres supérieurs ni les deux membres inférieurs.","M. TRAORÉ, 35 ans, 70 kg, est admis aux urgences après une brûlure thermique par flamme touchant la totalité du membre supérieur droit et la face antérieure du tronc.","La mère de JK n'a pas respecté la prescription médicale. 4 jours plus tard, JK pèse 8 kg, a les yeux enfoncés, la bouche sèche et des signes évidents de déshydratation. Quelle quantité de SRO faut-il administrer ?","Nourrisson CB, fille, 3 mois, réside à Daloa, présente une toux quinteuse et un geignement. CB est nourrie au sein uniquement. Fréquence respiratoire : 50 cycles/minute. Diagnostic du médecin : bronchiolite.","Infirmier au centre de santé rural de Grohounfla. M. ZAOULI, planteur, 60 ans, arrive à 3 h du matin pour une impossibilité brutale et totale d'uriner.","Étude de cas 1 : l'enfant KONAN Fréjus, 15 ans, tombe d'un manguier. Il ne peut mouvoir ni les deux membres supérieurs ni les deux membres inférieurs.","Corrigé officiel (Journée 4) : choléra, fièvre hémorragique virale et dracunculose. Version précédente : IRA à la place de la dracunculose.","Nourrisson CB, fille, 3 mois, réside à Daloa : toux quinteuse, geignement. Nourrie au sein uniquement. Fréquence respiratoire 50 cycles/min. Diagnostic du médecin : bronchiolite.","Mlle Xavière, étudiante, doit faire une injection de furosémide (Lasilix) à M. D, pâle et fatigué : sa tension est à 10/5 cm Hg alors qu'elle est habituellement vers 13/7.","JL a 4 ans, il présente seulement une fièvre et 2 vomissements ce jour. Le TDR paludisme réalisé est positif. Le traitement à administrer est l’artéméther injectable.","Nouveau-né GG, 3 jours de vie, vit à Krindjabo. La mère est très inquiète car le sexe de l'enfant est ambigu et respire difficilement. Le médecin pense à une hyperplasie congénitale des surrénales. L'analyse des données révèle dans l'identification :","Les propositions suivantes concernent les signes d’un enfant souffrant de marasme. Cochez la proposition qui est retrouvée au stade de début de cette maladie.","PG, sexe masculin, 6 mois, 7 kg, a une diarrhée aiguë et boit avec avidité. Le pli cutané abdominal s'efface lentement et les yeux de PG sont enfoncés. Pour traiter PG, je lui administre durant les 4 premières heures de prise en charge :","Corrigé officiel : virus respiratoire syncytial. Version normale : l'herpès simplex n'est pas un virus respiratoire habituel ; le VRS en est un principal.","Les propositions suivantes sont relatives à la bonne pratique de la réanimation du nouveau-né en salle de naissance sauf une. Cocher cette proposition.","Nourrisson CB, fille, 3 mois, réside à Daloa, présente une toux quinteuse et un geignement. Elle est nourrie au sein uniquement. Fréquence respiratoire : 50 cycles/minute. Diagnostic du médecin : bronchiolite.","DG est incapable de nouer les lacets de ses tennis, mais il s'habille seul et raconte de petites histoires. Je conclus que DG est âgé de :","Cardiologie : 4 ampoules de 5 ml de lidocaïne à 2 %, complétées à 48 ml avec du G5 %. Vitesse au pousse-seringue : 50 mg/h. Début à 8 h.","Une femme rhésus négatif accouche d’un enfant rhésus positif. Elle n’a pas eu le sérum anti-D. Dans une telle situation, le nouveau-né :","ML est âgé de 36 mois, sa mère l’amène aux urgences pour une diarrhée glaireuse. Le germe probable à l’origine de cette diarrhée est :","L'infection bactérienne néonatale précoce est favorisée par les gestes septiques de l'agent de santé lors de l'accouchement.","Laisser l'enfant avec sa mère 10 heures par jour est l'une des conditions de l'initiative Hôpitaux amis des bébés (IHAB).","Le syndrome extrapyramidal qui survient chez l’enfant après administration de l’antiémétisant se traite avec du diazépam.","Malheureusement, la mère n’a pas donné les médicaments convenablement au nouveau-né et la PCR à 6 semaines est revenue positive. Quel traitement ARV faut-il donner au nouveau-né ?","Nourrisson CB est âgé de 11 mois et pèse 11 kg. Il présente des signes sévères de déshydratation. J'administre durant les 5 heures suivant la 1re heure de traitement :","Le terme néphropathie gravidique « ajoutée » désigne les accidents gravidiques survenant chez les femmes atteintes d'hypertension ou de néphropathie préexistante.","La sage-femme, ayant fait un accident d’exposition au sang avec la même patiente, se retrouve chez le médecin. Quelle prophylaxie le médecin lui donne-t-il ?","La posologie usuelle des sels de quinine étant de 24 mg/kg/j, combien de comprimés de Quinimax dosé à 500 mg doit prendre un patient de 60 kg par jour ?","Pour confirmer le diagnostic de l'avitaminose K1 chez le nouveau-né qui saigne, je collabore avec le médecin pour réaliser un groupe sanguin ABO/Rhésus.","La mère n’a pas suivi de traitement ARV tout au long de sa grossesse. Quel est le traitement ARV prophylactique pour le nouveau-né pendant 6 semaines ?","Une morsure de serpent n'entraîne pas toujours d'envenimation et celle-ci n'évolue pas inéluctablement vers la mort, même en l'absence de traitement.","L'association ceftriaxone + aminoside est l'antibiotique probabiliste de première intention pour traiter l'infection bactérienne néonatale précoce.","Dans les diabètes de types 1 et 2, l'installation de la gangrène au pied est l'une des complications invalidantes et redoutables de ces affections.","Le nourrisson souffrant d'une diarrhée avec signes évidents de déshydratation est traité pendant les 4 premières heures au centre de santé.","Un malade souffre de douleur abdominale localisée dans la fosse iliaque droite de survenue brutale. Il peut s’agir de : une seule réponse.","Corrigé officiel : changer une situation sociale en un sens favorable. Version normale : mobiliser la communauté avec ses propres moyens.","La fièvre élevée désigne l'élévation de la température corporelle prise par voie rectale, le matin à distance des repas, comprise entre :","Parmi les actes suivants, indiquer les deux possibles à effectuer en urgence chez un patient qui souffre de rétention aiguë des urines.","Pour reconnaître le paludisme simple au centre de santé urbain, je réalise au lit du client une goutte épaisse et un frottis sanguin.","Vous recevez SSS pour une sensation de faim douloureuse épigastrique évoluant par poussées, rythmée par les repas. SSS souffre de :","Vous devez injecter 3,5 mg de Gentalline en IM. Sachant qu’une ampoule contient 10 mg pour 2 ml, quelle quantité prélèverez-vous ?","Parmi les sources de difficultés du modèle conceptuel de Virginia Henderson listées ci-après se trouve un intrus. Cochez l'intrus.","Un encombrement de l'arbre respiratoire au niveau de la zone de conduction se manifeste par une perturbation des échanges gazeux.","Pour traiter le nouveau-né présentant une infection bactérienne néonatale tardive, le médecin utilise en priorité l'association :","L'embarrure est une fracture du crâne caractérisée par l'enfoncement d'un fragment osseux vers l'intérieur de la boîte crânienne.","L’anorexie, les vomissements alimentaires et la constipation sont des signes annonciateurs ou prodromes de l’appendicite aiguë.","Au cours de la diarrhée aiguë, le tube digestif conserve 50 à 70 % de la capacité d'absorption et de digestion des nutriments.","Corrigé officiel : prise de poids, tabac, sédentarité et repos insuffisant. Version normale : le repos insuffisant joue peu.","Corrigé officiel : SIDA, IDR négative et sous-alimentation. Version normale : sida exclu, le patient étant immunocompétent.","Lors de la surveillance d’un traumatisé, l’accélération du pouls et une hypotension artérielle attestent d’un état de choc.","Corrigé officiel : vrai. Version normale : faux, le venin des vipéridés est hémorragique ; les élapidés sont neurotoxiques.","La maturation des éruptions varicelleuses se fait comme suit : macules rosées, puis vésicules, puis croûtes en trois jours.","La méningite est l'inflammation aiguë des méninges par des bactéries, avec une suppuration donnant au LCR un aspect clair.","Maintenir la fréquence respiratoire dans les limites de la normale (18-30 cycles/min) dans un délai de 1 h après les soins","Maintenir la fréquence respiratoire dans les limites de la normale (40-60 cycles/min) dans un délai de 1 h après les soins","Parmi les éléments de la surveillance postopératoire ci-dessous, trois relèvent de l'état végétatif du patient. Lesquels ?","Vu le constat du médecin traitant, choisir le chiffre vraisemblable correspondant au score de Glasgow concernant M. Zada.","Vous consultez l'enfant JP âgé de 36 mois. Son Z-score poids pour l'âge est en dessous de moins 3. Cela signifie que JP :","Parmi les propositions suivantes, indiquez celle qui correspond au score de Glasgow pendant un traumatisme crânien grave.","Parmi les actions suivantes, indiquez les deux à effectuer en urgence chez un patient qui souffre de rétention urinaire.","Durant la prise en charge de l’enfant malnutri, je surveille tous les paramètres suivants sauf un. Cocher ce paramètre.","Corrigé officiel : le manque de confiance en soi. Version normale : la vue du bébé stimule l'ocytocine, c'est l'intrus."];
@@ -7670,7 +7627,7 @@ function draftDiscard() {
 }
 function pgGuessKey(t) {
   try {
-    const AT = { "Médecine 1": "agm1", "Médecine 2": "agm2", "Pédiatrie 1": "kp2", "Santé publique 1": "ks" };
+    const AT = { "Médecine 1": "agm1", "Médecine 2": "agm2", "Pédiatrie 1": "kp2", "Santé publique 1": "ks", "Chirurgie Korhogo": "r6c4", "Pédiatrie Agboville": "r6p4" };
     if (AT[String(t || "")]) return AT[String(t)];
     const p = String(t || "").split(" – ");
     if (p.length >= 2 && M[p[0]]) {
@@ -9210,12 +9167,6 @@ menu = function () {
         "Sauvegarde",
         "Changer de téléphone",
       ) +
-      tl(
-        "sbAccount()",
-        ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),
-        "Compte en ligne",
-        "Facultatif",
-      ) +
       `</div>`,
   );
 };
@@ -9705,7 +9656,7 @@ function fxSetMix(v) {
   fxSettings();
 }
 /* partager le lien de l'application */
-const FX_VER = "2027.01.05";
+const FX_VER = "2027.01.06";
 const FX_URL = "https://le450.github.io/quiz-de-26/",
   FX_SHTXT =
     "Je révise le D.E infirmier avec MON D.E : plus de 3 000 questions corrigées et expliquées, gratuit. Essaie toi aussi :";
@@ -9778,7 +9729,6 @@ function fxSettings() {
       "fxSetMix",
     )}</div>` +
     `<div class="sec">Mes données</div><button class="tile row" style="width:100%" onclick="fxBackup()"><span class="e">${fxIc('<path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/>')}</span><span><b>Sauvegarde et restauration</b><small>Exporter ou récupérer ta progression</small></span></button>` +
-    `<button class="tile row" style="width:100%;margin-top:8px" onclick="sbAccount()"><span class="e">${fxIc('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>')}</span><span><b>Compte en ligne</b><small>Facultatif : retrouver ta progression ailleurs</small></span></button>` +
     `<div class="sec">Application</div>` +
     (st
       ? `<div class="card"><b>Application installée</b><div class="sub" style="margin:4px 0 0">MON D.E est sur ton écran d'accueil.</div></div>`
@@ -10217,191 +10167,7 @@ function pediatrie() {
       (f, i) =>
         `<button class="rv-chapter" data-title="${f.title.toLowerCase()}" onclick="pediatrieFiche(${i})"><span class="rv-num">${String(f.n).padStart(2, "0")}</span><span><b>${f.title}</b><small>${i < 5 ? "⭐ Priorité du professeur" : "Cours et exercice"}</small></span><strong>›</strong></button>`,
     ).join("") +
-    `<button class="rv-chapter" onclick="pediatrieComp()"><span class="rv-num">＋</span><span><b>Compléments du résumé</b><small>${pedRes().length} rubriques : nouveau-né, grossesse, fièvre, anémie</small></span><strong>›</strong></button></div><button class="b g" onclick="revisionHub()">← Matières</button>`;
-  window.scrollTo(0, 0);
-}
-const PED_RES=[{"title": "Nouveau-né normal", "text": "• Coloration rose\n• Poids = 2500-4000g\n• Taille = 46-54cm\n• PC = 33-37 cm\n• FR = 40-60 cycles/min\n• FC = 100-160 battements/min APGAR = 8-10 en 5min\n• Strie plantaire > 2/3 antérieur\n• Nodule mammaire > 4mm\n• Lobule de l’oreille bien ourlée, testicule présent dans les bourses striées pour les garçons,\n• Les grandes lèvres recouvrent les petites chez les filles.\nLa crise génitale du nouveau-né se manifeste par le gonflement des seins, l’écoulement de liquide blanchâtre dans le sexe de la fille. Elle est due à la prolactine.\nAdministrer le fer à J8 de vie."}, {"title": "Nouveau-né prématuré", "text": "C’est un nouveau-né dont l’âge gestationnel est inférieur à 37 SA.\nOn a 4 groupes de prématurés :\n• Petit prématuré (35-37(SA\n• Moyen prématuré (33-35(SA\n• Grand prématuré (28-33(SA\n• Extrême prématuré (22-28 (SA\n• Causes médicales ou provoquées\n• Causes spontanées d’origine maternelle ou fœtale\n• La principale complication métabolique du nouveau-né prématuré est l’hypoglycémie.\n• Le nouveau-né prémature rattrape son retard pondéral entre 3 et 6mois.\n• Administrer le fer à J8 de vie."}, {"title": "Nouveau-né hypotrophe", "text": "C’est un nouveau-né à terme mais de faible poids de naissance (inferieur à 2500g).\nOn distingue deux (02) groupes :\n• Nouveau-né hypotrophe harmonieux : il n’a pas les mensurations dans la limite de la\nNormale (poids, taille et PC anormaux).\n• Nouveau-né hypotrophe dysharmonieux : il a la taille et le PC normaux mais un poids anormal.\n• Administrer le Fer à J8 de vie"}, {"title": "Réanimation du nouveau-né en salle de naissance", "text": "C’est donner vie, ressusciter un enfant de 0 à 28 jours en détresse vitale\nOn ne doit pas utiliser l’APGAR pour décider de la réanimation mais la minute d’or.\nEntre 0 et 60 min de vie : mise au sein précoce, prendre 4 fois la température du bébé soit chaque 15min.\nEntre 60 et 90 min de vie (soins essentiels) : Vit K1 en IM, collyre antiseptique dans les yeux, soins du cordon ombilical avec la Chlorhexidine, prendre le poids du bébé, examiner le bébé, prendre encore la température du bébé."}, {"title": "Déroulement de la grossesse", "text": "Les étapes du développement du fœtus :\n*le stade d’œuf (0-8^(ème) J de grossesse)\n*le stade d’embryon ou embryogénèse (8-90^(ème) J de grossesse) : Cette période correspond à la mise en place et à la différentiation des organes du futur bébé. Ces organes sont formes à partir de trois (03) feuillets :\n-L’ectoblaste : forme le tissu nerveux et la peau\n-Le mésoblaste : forme le cœur, les vaisseaux sanguins, les muscles viscéraux et squelettiques, le tissu conjonctifs, les reins, les gonades et la plupart des organes internes.\n-L’endoblaste : forme les glandes, l’épithélium respiratoire, la muqueuse intestinale et sert de plaque nourricière pour les deux autres feuillets.\n*Le stade de fœtus (90^(ème) J de grossesse à la naissance)"}, {"title": "Fièvre de l'enfant", "text": "La fièvre est l’élévation de la température corporelle prise par voie rectale en dehors des repas et exercice physique au-dessus de 37°C le matin et 38°C le soir.\n• Complications de la fièvre : la convulsion, la déshydratation, l’hyperthermie majeure.\n• Classification de la fièvre :\nSelon la durée d’évolution\n• la fièvre aigue (<8J)\n• la fièvre prolongée( 8-30jours)\n• la fièvre chronique (>30joiurs)\nSelon le degré thermique\n• la fièvre modérée (37°C-38°C)\n• la fièvre élevée (38°C-40°C)\n• l’hyperthermie (>40°C)\nLa température corporelle : c’est l’équilibre entre la production et la perte de chaleur (36°C et 37,5°C), Le déséquilibre ou la perturbation de la thermorégulation au niveau de l’hypothalamus en dessous ou au-dessus de la normale est donc signe d’une hypothermie ou d’une hyperthermie.\nLe thermomètre recommandé pour prendre la température est le thermomètre électronique. On n’utilise pas le thermomètre à mercure car il est un risque cancérigène.\n* Appréciation de la tolérance\nBonne Mauvais\nFaciès . Vultueux, yeux brillants . Pale, cyanose péribuccale\nCri . Vigoureux . Plaintif Téguments . Chauds, Erythrosique . Marbrures, Extremite froide\nTRC . Immédiat < 3secondes . > 3 secondes\nConscience . Normale . Altérée (somnolence, coma)\nNB : les éléments notés au vert signifient que l’enfant tolère sa fièvre et ceux en rouge signifient que l’enfant ne tolère pas sa fièvre.\n*Traitement de la fièvre\nPour traiter la fièvre de l’enfant, il existe des moyens physiques prouvés et des moyens médicamenteux.\n*Les moyens physiques prouvés (rôles propres de l’IDE/SFDE) :\n• Déshabiller l’enfant\n• Eviter de couvrir l’enfant\n• Aérer la pièce\n• Faire boire à l’enfant le plus souvent possible\n* Les moyens médicamenteux (rôles délégués de l’IDE/SFDE) :\n• Paracétamol : 60mg/kg en 3-4 prises par voie orale, IVDL, IR\n• Ibuprofène : 7-10mg/kg en 3 prises par voie orale\n• Aspirine : 50-60mg/kg en 3 prises par voie orale, IVD\nLe paracétamol est le médicament le plus recommandé, une mauvaise utilisation de l’Ibuprofène et l’Aspirine aggraverait la maladie de l’enfant sil soufre d’une dermatose telle que la varicelle."}, {"title": "Anémie de l'enfant", "text": "L’anémie est la diminution du taux d’hémoglobine en dessous de 11g/dl.\nOn en distingue deux (02) types :\n• L’anémie aigue : < ou = à 14J\n• L’anémie chronique : > 14J\n* Classification : - Pas d’anémie : Taux Hb > ou = à 11g/dl\n• Anémie modérée : Taux Hb entre 11-7g/dl\n• Anémie sévère : Taux Hb < 7g/dl\n* Principaux types d’anémie :\n• L’anémie microcytaire hypochrome : c’est l’anémie par carence en fer\n• L’anémie normocytaire normochrome : c’est l’anémie due au paludisme\n• L’anémie macrocytaire normochrome : c’est l’anémie par carence en acide folique ou Vitamine B9\n* Calcul du débit de la transfusion : Quantité(ml) / 4 x H(heure) = gouttes par minute."}];
-/* Contenu à distance (Supabase Storage, bucket public « content ») : manifest.json + fichiers, mis en cache sur l'appareil. Repli : contenu intégré. */
-window.REMOTE = window.REMOTE || {};
-const REMOTE_BASE = "https://onbphwzveljizxipvrcw.supabase.co/storage/v1/object/public/content/";
-async function remoteLoad() {
-  try {
-    if (!window.caches) return;
-    const c = await caches.open("monde-remote-v1");
-    const K = "monde_remote_ver_v1";
-    const CK = (k) => location.origin + "/__remote/" + k;
-    let ver = {};
-    try { ver = JSON.parse(localStorage.getItem(K) || "{}"); } catch (e) {}
-    let man = null;
-    try {
-      const r = await fetch(REMOTE_BASE + "manifest.json", { cache: "no-store" });
-      if (r.ok) { await c.put(CK("manifest"), r.clone()); man = await r.json(); }
-    } catch (e) {}
-    if (!man) { const m = await c.match(CK("manifest")); if (m) man = await m.json(); }
-    if (!man || !man.files) return;
-    for (const n of Object.keys(man.files)) {
-      const f = man.files[n];
-      try {
-        if (ver[n] !== f.v || !(await c.match(CK("f:" + n)))) {
-          const r = await fetch(REMOTE_BASE + f.path + "?v=" + encodeURIComponent(f.v), { cache: "no-store" });
-          if (r.ok) { await c.put(CK("f:" + n), r); ver[n] = f.v; }
-        }
-        const m = await c.match(CK("f:" + n));
-        if (m) window.REMOTE[n] = await m.json();
-      } catch (e) {}
-    }
-    try { localStorage.setItem(K, JSON.stringify(ver)); } catch (e) {}
-  } catch (e) {}
-}
-window.addEventListener("load", () => setTimeout(remoteLoad, 800));
-function pedRes() { return Array.isArray(window.REMOTE.ped_res) ? window.REMOTE.ped_res : PED_RES; }
-/* Compte en ligne facultatif (Supabase Auth + table progress). Sans compte, l'app fonctionne comme avant. */
-const SB_URL = "https://onbphwzveljizxipvrcw.supabase.co";
-const SB_KEY = "sb_publishable_SGNxsh6BKu4nuRZpt59lIQ_wL1NS1sS";
-const SB_AUTH = "monde_auth_v1";
-function sbSess() {
-  try { return JSON.parse(localStorage.getItem(SB_AUTH) || "null"); } catch (e) { return null; }
-}
-function sbSave(s) {
-  try { if (s) localStorage.setItem(SB_AUTH, JSON.stringify(s)); else localStorage.removeItem(SB_AUTH); } catch (e) {}
-}
-async function sbFetch(path, opt, tok) {
-  opt = opt || {};
-  const h = Object.assign({ apikey: SB_KEY, "Content-Type": "application/json" }, opt.headers || {});
-  if (tok) h.Authorization = "Bearer " + tok;
-  try {
-    const r = await fetch(SB_URL + path, Object.assign({}, opt, { headers: h }));
-    let j = null;
-    try { j = await r.json(); } catch (e) {}
-    return { ok: r.ok, status: r.status, j };
-  } catch (e) {
-    return { ok: false, status: 0, j: null };
-  }
-}
-function sbSetSess(j) {
-  if (!j || !j.access_token) return false;
-  const old = sbSess() || {};
-  sbSave({
-    access_token: j.access_token,
-    refresh_token: j.refresh_token,
-    expires_at: Math.floor(Date.now() / 1000) + (j.expires_in || 3600),
-    email: (j.user && j.user.email) || old.email || "",
-    uid: (j.user && j.user.id) || old.uid || "",
-  });
-  return true;
-}
-async function sbTok() {
-  const s = sbSess();
-  if (!s) return null;
-  if (s.expires_at - 60 > Date.now() / 1000) return s.access_token;
-  const r = await sbFetch("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: JSON.stringify({ refresh_token: s.refresh_token }) });
-  if (r.ok && sbSetSess(r.j)) return sbSess().access_token;
-  if (r.status === 400 || r.status === 401) sbSave(null);
-  return null;
-}
-function sbErr(r) {
-  if (r.status === 0) return "Pas de connexion internet.";
-  const m = (r.j && (r.j.msg || r.j.error_description || r.j.message || r.j.error)) || "";
-  if (/invalid login/i.test(m)) return "E-mail ou mot de passe incorrect.";
-  if (/already registered/i.test(m)) return "Cet e-mail a déjà un compte. Connecte-toi.";
-  if (/password/i.test(m) && /6|short|weak/i.test(m)) return "Mot de passe trop court (6 caractères minimum).";
-  if (/not confirmed/i.test(m)) return "Confirme d'abord ton e-mail (vérifie ta boîte de réception).";
-  if (/rate limit/i.test(m)) return "Trop d'essais. Réessaie plus tard.";
-  return m ? "Erreur : " + m : "Erreur " + r.status;
-}
-function sbMsg(t, ok) {
-  const e = document.getElementById("sb-msg");
-  if (e) { e.textContent = t; e.style.color = ok ? "var(--ac)" : "#c0392b"; }
-}
-function fxObj() {
-  const o = {};
-  FX_KEYS.forEach((k) => { try { const v = localStorage.getItem(k); if (v !== null) o[k] = v; } catch (e) {} });
-  return o;
-}
-let sbArm = false;
-function sbAccount() {
-  sbArm = false;
-  const s = sbSess();
-  a.innerHTML = s
-    ? `<div class="hero"><div class="tag">Compte</div><h1>Mon compte</h1><div>Connecté : <b>${fxEsc(s.email || "")}</b></div></div>` +
-      `<div class="card"><b>Progression en ligne</b><div class="sub" style="margin:4px 0 10px">Envoie ta progression sur ton compte, puis récupère-la sur un autre téléphone.</div><button class="b" onclick="sbUp()">Envoyer ma progression</button> <button class="b g" id="sb-dn" onclick="sbDown()">Récupérer ma progression</button></div>` +
-      `<div id="sb-msg" class="sub" role="status"></div><p><button class="b g" onclick="sbOut()">Se déconnecter</button> <button class="b g" onclick="menu()">← Retour</button></p>`
-    : `<div class="hero"><div class="tag">Compte</div><h1>Compte facultatif</h1><div>Sans compte, l'app marche comme avant, avec ta progression sur ce téléphone. Avec un compte, tu peux la retrouver sur un autre téléphone.</div></div>` +
-      `<div class="card"><input id="sb-em" type="email" autocomplete="email" placeholder="Ton e-mail" style="width:100%;margin-bottom:8px"><input id="sb-pw" type="password" autocomplete="current-password" placeholder="Mot de passe (6 caractères minimum)" style="width:100%;margin-bottom:10px"><button class="b" onclick="sbIn()">Se connecter</button> <button class="b g" onclick="sbUpAcc()">Créer un compte</button></div>` +
-      `<div id="sb-msg" class="sub" role="status"></div><p><button class="b g" onclick="menu()">← Retour</button></p>`;
-  window.scrollTo(0, 0);
-}
-function sbCred() {
-  const e = (document.getElementById("sb-em").value || "").trim(), p = document.getElementById("sb-pw").value || "";
-  if (!/^\S+@\S+\.\S+$/.test(e)) { sbMsg("Entre un e-mail valide.", false); return null; }
-  if (p.length < 6) { sbMsg("Mot de passe : 6 caractères minimum.", false); return null; }
-  return { email: e, password: p };
-}
-async function sbIn() {
-  const c = sbCred();
-  if (!c) return;
-  sbMsg("Connexion…", true);
-  const r = await sbFetch("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify(c) });
-  if (r.ok && sbSetSess(r.j)) { gaTrack("compte_connexion"); sbAccount(); sbMsg("Connecté.", true); } else sbMsg(sbErr(r), false);
-}
-async function sbUpAcc() {
-  const c = sbCred();
-  if (!c) return;
-  sbMsg("Création du compte…", true);
-  const r = await sbFetch("/auth/v1/signup", { method: "POST", body: JSON.stringify(c) });
-  if (!r.ok) return sbMsg(sbErr(r), false);
-  if (sbSetSess(r.j)) { gaTrack("compte_creation"); sbAccount(); sbMsg("Compte créé. Tu es connecté.", true); }
-  else sbMsg("Compte créé. Vérifie ta boîte e-mail pour confirmer, puis connecte-toi.", true);
-}
-async function sbUp() {
-  sbMsg("Envoi…", true);
-  const t = await sbTok(), s = sbSess();
-  if (!t || !s) { sbAccount(); return sbMsg("Session expirée. Reconnecte-toi.", false); }
-  const r = await sbFetch("/rest/v1/progress?on_conflict=user_id", {
-    method: "POST",
-    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-    body: JSON.stringify([{ user_id: s.uid, data: fxObj(), updated_at: new Date().toISOString() }]),
-  }, t);
-  if (r.ok) { gaTrack("compte_envoi"); sbMsg("Progression envoyée sur ton compte.", true); } else sbMsg(sbErr(r), false);
-}
-async function sbDown() {
-  const s = sbSess();
-  if (!s) return;
-  if (!sbArm) {
-    sbArm = true;
-    document.getElementById("sb-dn").textContent = "Confirmer : remplacer ma progression";
-    return sbMsg("Cela remplace la progression de cet appareil par celle du compte.", false);
-  }
-  sbMsg("Récupération…", true);
-  const t = await sbTok();
-  if (!t) { sbAccount(); return sbMsg("Session expirée. Reconnecte-toi.", false); }
-  const r = await sbFetch("/rest/v1/progress?select=data,updated_at&user_id=eq." + encodeURIComponent(s.uid), {}, t);
-  if (!r.ok) return sbMsg(sbErr(r), false);
-  if (!r.j || !r.j.length) { sbArm = false; return sbMsg("Aucune progression sur ce compte. Envoie-la d'abord depuis l'autre téléphone.", false); }
-  const o = r.j[0].data || {};
-  try { Object.keys(o).forEach((k) => { if (FX_KEYS.includes(k) && typeof o[k] === "string") localStorage.setItem(k, o[k]); }); }
-  catch (e) { return sbMsg("Impossible d'écrire sur cet appareil.", false); }
-  gaTrack("compte_recuperation");
-  sbMsg("Progression récupérée. Redémarrage…", true);
-  setTimeout(() => location.reload(), 700);
-}
-function sbOut() {
-  sbSave(null);
-  sbAccount();
-  sbMsg("Déconnecté. Ta progression reste sur ce téléphone.", true);
-}
-function pediatrieComp() {
-  a.innerHTML = `<section class="rv-hero"><span class="rv-kicker">Révision · Pédiatrie</span><h1>Compléments du résumé</h1><p>Rubriques du résumé de pédiatrie qui ne sont pas dans les chapitres.</p></section><div class="rv-list">` +
-    pedRes().map((f, i) => `<button class="rv-chapter" onclick="pediatrieCompLire(${i})"><span class="rv-num">${String(i + 1).padStart(2, "0")}</span><span><b>${pedEsc(f.title)}</b><small>Résumé</small></span><strong>›</strong></button>`).join("") +
-    `</div><button class="b g" onclick="pediatrie()">← Chapitres</button>`;
-  window.scrollTo(0, 0);
-}
-function pediatrieCompLire(i) {
-  const f = pedRes()[i];
-  if (!f) return;
-  a.innerHTML = `<div class="hero"><div class="tag">Résumé · Compléments</div><h1>${pedEsc(f.title)}</h1></div><article class="card rv-doc" style="white-space:pre-line">${pedEsc(f.text)}</article><p>` +
-    (i + 1 < pedRes().length ? `<button class="b" onclick="pediatrieCompLire(${i + 1})">Suivant</button> ` : "") +
-    `<button class="b g" onclick="pediatrieComp()">← Rubriques</button></p>`;
+    `</div><button class="b g" onclick="revisionHub()">← Matières</button>`;
   window.scrollTo(0, 0);
 }
 function pediatrieFiche(i) {
@@ -11918,6 +11684,8 @@ function attHome() {
     ["Agboville", "Médecine 2", "agm2", "Médecine 2"],
     ["Korhogo", "Pédiatrie 1", "kp2", "Pédiatrie 1"],
     ["Korhogo", "Santé publique 1", "ks", "Santé publique 1"],
+    ["Korhogo", "Chirurgie Korhogo", "r6c4", "Chirurgie Korhogo"],
+    ["Agboville", "Pédiatrie Agboville", "r6p4", "Pédiatrie Agboville"],
   ];
   a.innerHTML =
     `<div class="hero att-hero"><div class="tag">⚠️ Attention</div><h1>Nouveaux sujets</h1><div>À faire absolument avant le D.E.</div></div><div class="list">` +
@@ -12191,10 +11959,8 @@ const FXP = (() => {
     GREY = "0.4 0.4 0.4",
     DG = "0.27 0.27 0.27",
     BOX = "0.945 0.961 0.957";
-  function build(o, sp) {
-    const pages = [],
-      links = [],
-      secStart = [];
+  function build(o) {
+    const pages = [];
     let ops = null,
       y = 0,
       docTitle = enc(o.docTitle || o.title || "");
@@ -12327,8 +12093,8 @@ const FXP = (() => {
         draw: (y0) => L.forEach((l, k) => txt(MX, y0 - z - k * ld + 2, 2, z, l, cl + " rg")),
       };
     }
-    function line(t, z, cl, ld, f, mw) {
-      const L = wrap(t, f || 1, z, mw || CW);
+    function line(t, z, cl, ld, f) {
+      const L = wrap(t, f || 1, z, CW);
       return {
         h: L.length * ld,
         draw: (y0) => L.forEach((l, k) => txt(MX, y0 - z - k * ld + 2, f || 1, z, l, cl + " rg")),
@@ -12361,22 +12127,9 @@ const FXP = (() => {
         head("Sommaire", 13, 18, "0.1 0.1 0.1", 4),
       ]);
       sects.forEach((s, k) => {
-        const tl = line(
-          k + 1 + ". " + s.title + "  (" + s.qs.length + " q)",
-          10.5,
-          "0.1 0.1 0.1",
-          18,
-          1,
-          CW - 34,
-        );
-        const base = tl.draw;
-        tl.draw = (y0) => {
-          base(y0);
-          const pg = sp ? String(sp[k] + 1) : "";
-          if (pg) txt(PW - MX - wd(pg, 1, 10.5), y0 - 10.5 + 2, 1, 10.5, pg, GREY + " rg");
-          links.push({ p: pages.length - 1, x: MX, y: y0 - tl.h, w: CW, h: tl.h, d: k });
-        };
-        place([tl]);
+        place([
+          line(k + 1 + ". " + s.title + "  (" + s.qs.length + " q)", 10.5, "0.1 0.1 0.1", 18),
+        ]);
       });
       np();
     } else
@@ -12394,7 +12147,6 @@ const FXP = (() => {
     let fresh = multi;
     sects.forEach((s, si) => {
       if (multi && si > 0) np();
-      secStart[si] = pages.length - 1;
       if (multi)
         place([
           head(s.title, 15, 20, TEAL, 2),
@@ -12404,38 +12156,15 @@ const FXP = (() => {
       const lc = { v: null };
       s.qs.forEach((q, k) => place(qBlock(q, k + 1, o.avec, lc), true));
     });
-    if (multi && !sp) return build(o, secStart);
     // assemblage
     const N = pages.length;
-    const URL_ = typeof FX_URL === "string" ? FX_URL : "https://le450.github.io/quiz-de-26/";
-    const urlTxt = URL_.replace(/^https?:\/\//, "").replace(/\/$/, "");
-    const urlW = wd(urlTxt, 1, 8);
-    pages.forEach((_, k) => links.push({ p: k, x: MX, y: 20, w: urlW, h: 12, u: URL_ }));
-    const annBase = 7 + 2 * N,
-      byPage = pages.map(() => []);
-    links.forEach((l, j) => byPage[l.p].push(j));
-    const outRoot = annBase + links.length,
-      hasOut = multi && sects.length > 0;
-    const WMW = wd("MON D.E", 2, 96);
-    const wm =
-      "q 0.7071 0.7071 -0.7071 0.7071 " +
-      (PW / 2).toFixed(2) +
-      " " +
-      (PH / 2).toFixed(2) +
-      " cm BT 0.95 g /F2 96 Tf " +
-      (-WMW / 2).toFixed(2) +
-      " -34 Td (MON D.E) Tj ET Q\n";
     let out = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n";
     const offs = [];
     const add = (b) => {
       offs.push(out.length);
       out += offs.length + " 0 obj\n" + b + "\nendobj\n";
     };
-    add(
-      "<< /Type /Catalog /Pages 2 0 R" +
-        (hasOut ? " /Outlines " + outRoot + " 0 R /PageMode /UseOutlines" : "") +
-        " >>",
-    );
+    add("<< /Type /Catalog /Pages 2 0 R >>");
     const kids = pages.map((_, k) => 7 + 2 * k + " 0 R").join(" ");
     add("<< /Type /Pages /Kids [" + kids + "] /Count " + N + " >>");
     ["Helvetica", "Helvetica-Bold", "Helvetica-Oblique"].forEach((f) =>
@@ -12454,18 +12183,12 @@ const FXP = (() => {
         (k + 1) +
         " / " +
         N +
-        ") Tj ET BT " +
-        TEAL +
-        " rg /F1 8 Tf " +
-        MX +
-        " 22 Td (" +
-        esc(urlTxt) +
         ") Tj ET 0.8 G 0.5 w " +
         MX +
         " 46 m " +
         (PW - MX) +
         " 46 l S";
-      const body = wm + p.join("\n") + "\n" + ft;
+      const body = p.join("\n") + "\n" + ft;
       add(
         "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " +
           PW +
@@ -12473,53 +12196,10 @@ const FXP = (() => {
           PH +
           "] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents " +
           (8 + 2 * k) +
-          " 0 R" +
-          (byPage[k].length
-            ? " /Annots [" + byPage[k].map((j) => annBase + j + " 0 R").join(" ") + "]"
-            : "") +
-          " >>",
+          " 0 R >>",
       );
       add("<< /Length " + body.length + " >>\nstream\n" + body + "\nendstream");
     });
-    links.forEach((l) => {
-      const rc =
-        "[" +
-        l.x.toFixed(2) +
-        " " +
-        l.y.toFixed(2) +
-        " " +
-        (l.x + l.w).toFixed(2) +
-        " " +
-        (l.y + l.h).toFixed(2) +
-        "]";
-      add(
-        "<< /Type /Annot /Subtype /Link /Rect " +
-          rc +
-          " /Border [0 0 0] " +
-          (l.u
-            ? "/A << /S /URI /URI (" + esc(l.u) + ") >>"
-            : "/Dest [" + (7 + 2 * secStart[l.d]) + " 0 R /Fit]") +
-          " >>",
-      );
-    });
-    if (hasOut) {
-      const n = sects.length;
-      add("<< /Type /Outlines /First " + (outRoot + 1) + " 0 R /Last " + (outRoot + n) + " 0 R /Count " + n + " >>");
-      sects.forEach((s, k) =>
-        add(
-          "<< /Title (" +
-            esc(enc(s.title)) +
-            ") /Parent " +
-            outRoot +
-            " 0 R" +
-            (k > 0 ? " /Prev " + (outRoot + k) + " 0 R" : "") +
-            (k < n - 1 ? " /Next " + (outRoot + k + 2) + " 0 R" : "") +
-            " /Dest [" +
-            (7 + 2 * secStart[k]) +
-            " 0 R /Fit] >>",
-        ),
-      );
-    }
     const xr = out.length;
     out +=
       "xref\n0 " +
@@ -13061,64 +12741,22 @@ end = function () {
     b.onclick = fn;
     return b;
   }
-  window.fxShareAsk = function () {
-    fxModal(
-      "fx-shc",
-      `<h2>Partager la question</h2><p>Que veux-tu envoyer ?</p><button class="b" onclick="fxModalClose('fx-shc');fxShareQ(false)">Sans la réponse</button><button class="b g" onclick="fxModalClose('fx-shc');fxShareQ(true)">Avec la réponse et l'explication</button><button class="b g" onclick="fxModalClose('fx-shc')">Annuler</button>`,
-    );
-  };
-  /* Capture d'écran détectée par l'application Android (14 et plus) : propose de partager la question */
-  window.onMondeScreenshot = function () {
-    try {
-      const ex = typeof examActive !== "undefined" && examActive;
-      if (ex || document.querySelector(".fx-modal") || !(Qs && Qs[i]) || !document.querySelector("#a .o")) return;
-      const old = document.getElementById("fx-shot");
-      if (old) old.remove();
-      const bar = document.createElement("div");
-      bar.id = "fx-shot";
-      bar.setAttribute("role", "status");
-      bar.innerHTML =
-        '<span>Capture détectée</span><button type="button" class="b" id="fx-shot-go">Partager la question</button><button type="button" class="b g" id="fx-shot-x" aria-label="Fermer">×</button>';
-      document.body.append(bar);
-      const close = () => bar.remove();
-      bar.querySelector("#fx-shot-go").onclick = () => {
-        close();
-        fxShareAsk();
-      };
-      bar.querySelector("#fx-shot-x").onclick = close;
-      setTimeout(close, 10000);
-      try {
-        gaTrack("capture_detectee", {});
-      } catch (e) {}
-    } catch (e) {}
-  };
-  window.fxShareQ = async function (avec) {
+  window.fxShareQ = async function () {
     const q = Qs && Qs[i];
     if (!q) return;
     const tf = typeof ft === "function" && ft(i);
     let c = q[4] ? tx(q[4]) : "";
     if (c.length > 500) c = c.slice(0, 500).replace(/\s+\S*$/, "") + "…";
     const opts = tf ? "Vrai ou Faux ?" : q[1].map((o, k) => L[k] + ". " + tx(o)).join("\n");
-    let ans = "";
-    if (avec) {
-      ans = String(q[2] || "")
-        .split("")
-        .map((ch) => "ABCDEFGH".indexOf(ch))
-        .filter((k) => k >= 0 && q[1][k] != null)
-        .map((k) => (tf ? tx(q[1][k]) : L[k] + ". " + tx(q[1][k])))
-        .join(" ; ");
-    }
     const t =
       "🩺 Question de révision D.E infirmier\n\n" +
       (c ? c + "\n\n" : "") +
       tx(q[0]) +
       "\n" +
       opts +
-      (avec
-        ? "\n\n✅ Réponse : " + ans + (q[3] ? "\n💡 " + tx(q[3]) : "") + "\n\nRévise avec MON D.E :"
-        : "\n\nTa réponse ? Entraîne-toi sur MON D.E :");
+      "\n\nTa réponse ? Entraîne-toi sur MON D.E :";
     try {
-      gaTrack("partage_question", { titre: String(ttl || ""), avec: avec ? 1 : 0 });
+      gaTrack("partage_question", { titre: String(ttl || "") });
     } catch (e) {}
     if (navigator.share) {
       try {
@@ -13132,7 +12770,7 @@ end = function () {
     window.fxQTxt = full;
     fxModal(
       "fx-shq",
-      `<h2>Partager la question</h2><p>${avec ? "Envoie-la à tes amis avec la réponse et l'explication." : "Envoie-la à tes amis sans la réponse, pour voir qui trouve."}</p><a class="b" style="text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(full)}" target="_blank" rel="noopener noreferrer" onclick="fxModalClose('fx-shq')">Envoyer sur WhatsApp</a><button class="b g" onclick="fxCopyQ()">Copier le texte</button><button class="b g" onclick="fxModalClose('fx-shq')">Fermer</button>`,
+      `<h2>Partager la question</h2><p>Envoie-la à tes amis sans la réponse, pour voir qui trouve.</p><a class="b" style="text-decoration:none" href="https://wa.me/?text=${encodeURIComponent(full)}" target="_blank" rel="noopener noreferrer" onclick="fxModalClose('fx-shq')">Envoyer sur WhatsApp</a><button class="b g" onclick="fxCopyQ()">Copier le texte</button><button class="b g" onclick="fxModalClose('fx-shq')">Fermer</button>`,
     );
   };
   window.fxCopyQ = function () {
@@ -13208,7 +12846,7 @@ end = function () {
     const ex2 = typeof examActive !== "undefined" && examActive;
     const tl = document.createElement("div");
     tl.className = "fx-tools";
-    if (!ex2) tl.append(tool("s", "share", "Partager", fxShareAsk));
+    if (!ex2) tl.append(tool("s", "share", "Partager", fxShareQ));
     tl.append(
       tool("r", "flag", "Signaler", () => {
         const l = document.createElement("a");
@@ -13301,41 +12939,5 @@ end = function () {
     if (!t) t = requestAnimationFrame(rows);
   }).observe(root, { childList: true, subtree: true });
   rows();
-})();</script>
-<script>
-/* Clavier (ordinateur) : A à H ou V / F pour répondre, Entrée pour valider puis continuer */
-document.addEventListener("keydown", (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
-  const t = e.target;
-  if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
-  if (document.querySelector(".fx-modal")) return;
-  const root = document.getElementById("a");
-  if (!root) return;
-  const k = e.key;
-  const opts = [...root.querySelectorAll(".o")];
-  if (k.length === 1 && opts.length) {
-    const up = k.toUpperCase();
-    let b = null;
-    if (opts.length === 2 && /^vrai/i.test(opts[0].textContent.trim()) && (up === "V" || up === "F"))
-      b = up === "V" ? opts[0] : opts[1];
-    else if (/^[A-H]$/.test(up)) b = root.querySelector('.o[data-k="' + up + '"]');
-    if (b && !b.disabled) {
-      e.preventDefault();
-      b.click();
-    }
-    return;
-  }
-  if (k === "Enter" || k === "ArrowRight") {
-    if (t && t.tagName === "BUTTON" && !t.classList.contains("o")) return;
-    const v = root.querySelector("#v");
-    const n = root.querySelector("#n");
-    if (k === "Enter" && v && !v.disabled) {
-      e.preventDefault();
-      v.click();
-    } else if (n && !n.disabled) {
-      e.preventDefault();
-      n.click();
-    }
-  }
-});
+})();
 </script></body></html>
