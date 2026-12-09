@@ -9210,6 +9210,12 @@ menu = function () {
         "Sauvegarde",
         "Changer de téléphone",
       ) +
+      tl(
+        "sbAccount()",
+        ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),
+        "Compte en ligne",
+        "Facultatif",
+      ) +
       `</div>`,
   );
 };
@@ -9772,6 +9778,7 @@ function fxSettings() {
       "fxSetMix",
     )}</div>` +
     `<div class="sec">Mes données</div><button class="tile row" style="width:100%" onclick="fxBackup()"><span class="e">${fxIc('<path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/>')}</span><span><b>Sauvegarde et restauration</b><small>Exporter ou récupérer ta progression</small></span></button>` +
+    `<button class="tile row" style="width:100%;margin-top:8px" onclick="sbAccount()"><span class="e">${fxIc('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>')}</span><span><b>Compte en ligne</b><small>Facultatif : retrouver ta progression ailleurs</small></span></button>` +
     `<div class="sec">Application</div>` +
     (st
       ? `<div class="card"><b>Application installée</b><div class="sub" style="margin:4px 0 0">MON D.E est sur ton écran d'accueil.</div></div>`
@@ -10248,6 +10255,141 @@ async function remoteLoad() {
 }
 window.addEventListener("load", () => setTimeout(remoteLoad, 800));
 function pedRes() { return Array.isArray(window.REMOTE.ped_res) ? window.REMOTE.ped_res : PED_RES; }
+/* Compte en ligne facultatif (Supabase Auth + table progress). Sans compte, l'app fonctionne comme avant. */
+const SB_URL = "https://onbphwzveljizxipvrcw.supabase.co";
+const SB_KEY = "sb_publishable_SGNxsh6BKu4nuRZpt59lIQ_wL1NS1sS";
+const SB_AUTH = "monde_auth_v1";
+function sbSess() {
+  try { return JSON.parse(localStorage.getItem(SB_AUTH) || "null"); } catch (e) { return null; }
+}
+function sbSave(s) {
+  try { if (s) localStorage.setItem(SB_AUTH, JSON.stringify(s)); else localStorage.removeItem(SB_AUTH); } catch (e) {}
+}
+async function sbFetch(path, opt, tok) {
+  opt = opt || {};
+  const h = Object.assign({ apikey: SB_KEY, "Content-Type": "application/json" }, opt.headers || {});
+  if (tok) h.Authorization = "Bearer " + tok;
+  try {
+    const r = await fetch(SB_URL + path, Object.assign({}, opt, { headers: h }));
+    let j = null;
+    try { j = await r.json(); } catch (e) {}
+    return { ok: r.ok, status: r.status, j };
+  } catch (e) {
+    return { ok: false, status: 0, j: null };
+  }
+}
+function sbSetSess(j) {
+  if (!j || !j.access_token) return false;
+  const old = sbSess() || {};
+  sbSave({
+    access_token: j.access_token,
+    refresh_token: j.refresh_token,
+    expires_at: Math.floor(Date.now() / 1000) + (j.expires_in || 3600),
+    email: (j.user && j.user.email) || old.email || "",
+    uid: (j.user && j.user.id) || old.uid || "",
+  });
+  return true;
+}
+async function sbTok() {
+  const s = sbSess();
+  if (!s) return null;
+  if (s.expires_at - 60 > Date.now() / 1000) return s.access_token;
+  const r = await sbFetch("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: JSON.stringify({ refresh_token: s.refresh_token }) });
+  if (r.ok && sbSetSess(r.j)) return sbSess().access_token;
+  if (r.status === 400 || r.status === 401) sbSave(null);
+  return null;
+}
+function sbErr(r) {
+  if (r.status === 0) return "Pas de connexion internet.";
+  const m = (r.j && (r.j.msg || r.j.error_description || r.j.message || r.j.error)) || "";
+  if (/invalid login/i.test(m)) return "E-mail ou mot de passe incorrect.";
+  if (/already registered/i.test(m)) return "Cet e-mail a déjà un compte. Connecte-toi.";
+  if (/password/i.test(m) && /6|short|weak/i.test(m)) return "Mot de passe trop court (6 caractères minimum).";
+  if (/not confirmed/i.test(m)) return "Confirme d'abord ton e-mail (vérifie ta boîte de réception).";
+  if (/rate limit/i.test(m)) return "Trop d'essais. Réessaie plus tard.";
+  return m ? "Erreur : " + m : "Erreur " + r.status;
+}
+function sbMsg(t, ok) {
+  const e = document.getElementById("sb-msg");
+  if (e) { e.textContent = t; e.style.color = ok ? "var(--ac)" : "#c0392b"; }
+}
+function fxObj() {
+  const o = {};
+  FX_KEYS.forEach((k) => { try { const v = localStorage.getItem(k); if (v !== null) o[k] = v; } catch (e) {} });
+  return o;
+}
+let sbArm = false;
+function sbAccount() {
+  sbArm = false;
+  const s = sbSess();
+  a.innerHTML = s
+    ? `<div class="hero"><div class="tag">Compte</div><h1>Mon compte</h1><div>Connecté : <b>${fxEsc(s.email || "")}</b></div></div>` +
+      `<div class="card"><b>Progression en ligne</b><div class="sub" style="margin:4px 0 10px">Envoie ta progression sur ton compte, puis récupère-la sur un autre téléphone.</div><button class="b" onclick="sbUp()">Envoyer ma progression</button> <button class="b g" id="sb-dn" onclick="sbDown()">Récupérer ma progression</button></div>` +
+      `<div id="sb-msg" class="sub" role="status"></div><p><button class="b g" onclick="sbOut()">Se déconnecter</button> <button class="b g" onclick="menu()">← Retour</button></p>`
+    : `<div class="hero"><div class="tag">Compte</div><h1>Compte facultatif</h1><div>Sans compte, l'app marche comme avant, avec ta progression sur ce téléphone. Avec un compte, tu peux la retrouver sur un autre téléphone.</div></div>` +
+      `<div class="card"><input id="sb-em" type="email" autocomplete="email" placeholder="Ton e-mail" style="width:100%;margin-bottom:8px"><input id="sb-pw" type="password" autocomplete="current-password" placeholder="Mot de passe (6 caractères minimum)" style="width:100%;margin-bottom:10px"><button class="b" onclick="sbIn()">Se connecter</button> <button class="b g" onclick="sbUpAcc()">Créer un compte</button></div>` +
+      `<div id="sb-msg" class="sub" role="status"></div><p><button class="b g" onclick="menu()">← Retour</button></p>`;
+  window.scrollTo(0, 0);
+}
+function sbCred() {
+  const e = (document.getElementById("sb-em").value || "").trim(), p = document.getElementById("sb-pw").value || "";
+  if (!/^\S+@\S+\.\S+$/.test(e)) { sbMsg("Entre un e-mail valide.", false); return null; }
+  if (p.length < 6) { sbMsg("Mot de passe : 6 caractères minimum.", false); return null; }
+  return { email: e, password: p };
+}
+async function sbIn() {
+  const c = sbCred();
+  if (!c) return;
+  sbMsg("Connexion…", true);
+  const r = await sbFetch("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify(c) });
+  if (r.ok && sbSetSess(r.j)) { gaTrack("compte_connexion"); sbAccount(); sbMsg("Connecté.", true); } else sbMsg(sbErr(r), false);
+}
+async function sbUpAcc() {
+  const c = sbCred();
+  if (!c) return;
+  sbMsg("Création du compte…", true);
+  const r = await sbFetch("/auth/v1/signup", { method: "POST", body: JSON.stringify(c) });
+  if (!r.ok) return sbMsg(sbErr(r), false);
+  if (sbSetSess(r.j)) { gaTrack("compte_creation"); sbAccount(); sbMsg("Compte créé. Tu es connecté.", true); }
+  else sbMsg("Compte créé. Vérifie ta boîte e-mail pour confirmer, puis connecte-toi.", true);
+}
+async function sbUp() {
+  sbMsg("Envoi…", true);
+  const t = await sbTok(), s = sbSess();
+  if (!t || !s) { sbAccount(); return sbMsg("Session expirée. Reconnecte-toi.", false); }
+  const r = await sbFetch("/rest/v1/progress?on_conflict=user_id", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify([{ user_id: s.uid, data: fxObj(), updated_at: new Date().toISOString() }]),
+  }, t);
+  if (r.ok) { gaTrack("compte_envoi"); sbMsg("Progression envoyée sur ton compte.", true); } else sbMsg(sbErr(r), false);
+}
+async function sbDown() {
+  const s = sbSess();
+  if (!s) return;
+  if (!sbArm) {
+    sbArm = true;
+    document.getElementById("sb-dn").textContent = "Confirmer : remplacer ma progression";
+    return sbMsg("Cela remplace la progression de cet appareil par celle du compte.", false);
+  }
+  sbMsg("Récupération…", true);
+  const t = await sbTok();
+  if (!t) { sbAccount(); return sbMsg("Session expirée. Reconnecte-toi.", false); }
+  const r = await sbFetch("/rest/v1/progress?select=data,updated_at&user_id=eq." + encodeURIComponent(s.uid), {}, t);
+  if (!r.ok) return sbMsg(sbErr(r), false);
+  if (!r.j || !r.j.length) { sbArm = false; return sbMsg("Aucune progression sur ce compte. Envoie-la d'abord depuis l'autre téléphone.", false); }
+  const o = r.j[0].data || {};
+  try { Object.keys(o).forEach((k) => { if (FX_KEYS.includes(k) && typeof o[k] === "string") localStorage.setItem(k, o[k]); }); }
+  catch (e) { return sbMsg("Impossible d'écrire sur cet appareil.", false); }
+  gaTrack("compte_recuperation");
+  sbMsg("Progression récupérée. Redémarrage…", true);
+  setTimeout(() => location.reload(), 700);
+}
+function sbOut() {
+  sbSave(null);
+  sbAccount();
+  sbMsg("Déconnecté. Ta progression reste sur ce téléphone.", true);
+}
 function pediatrieComp() {
   a.innerHTML = `<section class="rv-hero"><span class="rv-kicker">Révision · Pédiatrie</span><h1>Compléments du résumé</h1><p>Rubriques du résumé de pédiatrie qui ne sont pas dans les chapitres.</p></section><div class="rv-list">` +
     pedRes().map((f, i) => `<button class="rv-chapter" onclick="pediatrieCompLire(${i})"><span class="rv-num">${String(i + 1).padStart(2, "0")}</span><span><b>${pedEsc(f.title)}</b><small>Résumé</small></span><strong>›</strong></button>`).join("") +
