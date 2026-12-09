@@ -10210,7 +10210,56 @@ function pediatrie() {
       (f, i) =>
         `<button class="rv-chapter" data-title="${f.title.toLowerCase()}" onclick="pediatrieFiche(${i})"><span class="rv-num">${String(f.n).padStart(2, "0")}</span><span><b>${f.title}</b><small>${i < 5 ? "⭐ Priorité du professeur" : "Cours et exercice"}</small></span><strong>›</strong></button>`,
     ).join("") +
-    `</div><button class="b g" onclick="revisionHub()">← Matières</button>`;
+    `<button class="rv-chapter" onclick="pediatrieComp()"><span class="rv-num">＋</span><span><b>Compléments du résumé</b><small>${pedRes().length} rubriques : nouveau-né, grossesse, fièvre, anémie</small></span><strong>›</strong></button></div><button class="b g" onclick="revisionHub()">← Matières</button>`;
+  window.scrollTo(0, 0);
+}
+const PED_RES=[{"title": "Nouveau-né normal", "text": "• Coloration rose\n• Poids = 2500-4000g\n• Taille = 46-54cm\n• PC = 33-37 cm\n• FR = 40-60 cycles/min\n• FC = 100-160 battements/min APGAR = 8-10 en 5min\n• Strie plantaire > 2/3 antérieur\n• Nodule mammaire > 4mm\n• Lobule de l’oreille bien ourlée, testicule présent dans les bourses striées pour les garçons,\n• Les grandes lèvres recouvrent les petites chez les filles.\nLa crise génitale du nouveau-né se manifeste par le gonflement des seins, l’écoulement de liquide blanchâtre dans le sexe de la fille. Elle est due à la prolactine.\nAdministrer le fer à J8 de vie."}, {"title": "Nouveau-né prématuré", "text": "C’est un nouveau-né dont l’âge gestationnel est inférieur à 37 SA.\nOn a 4 groupes de prématurés :\n• Petit prématuré (35-37(SA\n• Moyen prématuré (33-35(SA\n• Grand prématuré (28-33(SA\n• Extrême prématuré (22-28 (SA\n• Causes médicales ou provoquées\n• Causes spontanées d’origine maternelle ou fœtale\n• La principale complication métabolique du nouveau-né prématuré est l’hypoglycémie.\n• Le nouveau-né prémature rattrape son retard pondéral entre 3 et 6mois.\n• Administrer le fer à J8 de vie."}, {"title": "Nouveau-né hypotrophe", "text": "C’est un nouveau-né à terme mais de faible poids de naissance (inferieur à 2500g).\nOn distingue deux (02) groupes :\n• Nouveau-né hypotrophe harmonieux : il n’a pas les mensurations dans la limite de la\nNormale (poids, taille et PC anormaux).\n• Nouveau-né hypotrophe dysharmonieux : il a la taille et le PC normaux mais un poids anormal.\n• Administrer le Fer à J8 de vie"}, {"title": "Réanimation du nouveau-né en salle de naissance", "text": "C’est donner vie, ressusciter un enfant de 0 à 28 jours en détresse vitale\nOn ne doit pas utiliser l’APGAR pour décider de la réanimation mais la minute d’or.\nEntre 0 et 60 min de vie : mise au sein précoce, prendre 4 fois la température du bébé soit chaque 15min.\nEntre 60 et 90 min de vie (soins essentiels) : Vit K1 en IM, collyre antiseptique dans les yeux, soins du cordon ombilical avec la Chlorhexidine, prendre le poids du bébé, examiner le bébé, prendre encore la température du bébé."}, {"title": "Déroulement de la grossesse", "text": "Les étapes du développement du fœtus :\n*le stade d’œuf (0-8^(ème) J de grossesse)\n*le stade d’embryon ou embryogénèse (8-90^(ème) J de grossesse) : Cette période correspond à la mise en place et à la différentiation des organes du futur bébé. Ces organes sont formes à partir de trois (03) feuillets :\n-L’ectoblaste : forme le tissu nerveux et la peau\n-Le mésoblaste : forme le cœur, les vaisseaux sanguins, les muscles viscéraux et squelettiques, le tissu conjonctifs, les reins, les gonades et la plupart des organes internes.\n-L’endoblaste : forme les glandes, l’épithélium respiratoire, la muqueuse intestinale et sert de plaque nourricière pour les deux autres feuillets.\n*Le stade de fœtus (90^(ème) J de grossesse à la naissance)"}, {"title": "Fièvre de l'enfant", "text": "La fièvre est l’élévation de la température corporelle prise par voie rectale en dehors des repas et exercice physique au-dessus de 37°C le matin et 38°C le soir.\n• Complications de la fièvre : la convulsion, la déshydratation, l’hyperthermie majeure.\n• Classification de la fièvre :\nSelon la durée d’évolution\n• la fièvre aigue (<8J)\n• la fièvre prolongée( 8-30jours)\n• la fièvre chronique (>30joiurs)\nSelon le degré thermique\n• la fièvre modérée (37°C-38°C)\n• la fièvre élevée (38°C-40°C)\n• l’hyperthermie (>40°C)\nLa température corporelle : c’est l’équilibre entre la production et la perte de chaleur (36°C et 37,5°C), Le déséquilibre ou la perturbation de la thermorégulation au niveau de l’hypothalamus en dessous ou au-dessus de la normale est donc signe d’une hypothermie ou d’une hyperthermie.\nLe thermomètre recommandé pour prendre la température est le thermomètre électronique. On n’utilise pas le thermomètre à mercure car il est un risque cancérigène.\n* Appréciation de la tolérance\nBonne Mauvais\nFaciès . Vultueux, yeux brillants . Pale, cyanose péribuccale\nCri . Vigoureux . Plaintif Téguments . Chauds, Erythrosique . Marbrures, Extremite froide\nTRC . Immédiat < 3secondes . > 3 secondes\nConscience . Normale . Altérée (somnolence, coma)\nNB : les éléments notés au vert signifient que l’enfant tolère sa fièvre et ceux en rouge signifient que l’enfant ne tolère pas sa fièvre.\n*Traitement de la fièvre\nPour traiter la fièvre de l’enfant, il existe des moyens physiques prouvés et des moyens médicamenteux.\n*Les moyens physiques prouvés (rôles propres de l’IDE/SFDE) :\n• Déshabiller l’enfant\n• Eviter de couvrir l’enfant\n• Aérer la pièce\n• Faire boire à l’enfant le plus souvent possible\n* Les moyens médicamenteux (rôles délégués de l’IDE/SFDE) :\n• Paracétamol : 60mg/kg en 3-4 prises par voie orale, IVDL, IR\n• Ibuprofène : 7-10mg/kg en 3 prises par voie orale\n• Aspirine : 50-60mg/kg en 3 prises par voie orale, IVD\nLe paracétamol est le médicament le plus recommandé, une mauvaise utilisation de l’Ibuprofène et l’Aspirine aggraverait la maladie de l’enfant sil soufre d’une dermatose telle que la varicelle."}, {"title": "Anémie de l'enfant", "text": "L’anémie est la diminution du taux d’hémoglobine en dessous de 11g/dl.\nOn en distingue deux (02) types :\n• L’anémie aigue : < ou = à 14J\n• L’anémie chronique : > 14J\n* Classification : - Pas d’anémie : Taux Hb > ou = à 11g/dl\n• Anémie modérée : Taux Hb entre 11-7g/dl\n• Anémie sévère : Taux Hb < 7g/dl\n* Principaux types d’anémie :\n• L’anémie microcytaire hypochrome : c’est l’anémie par carence en fer\n• L’anémie normocytaire normochrome : c’est l’anémie due au paludisme\n• L’anémie macrocytaire normochrome : c’est l’anémie par carence en acide folique ou Vitamine B9\n* Calcul du débit de la transfusion : Quantité(ml) / 4 x H(heure) = gouttes par minute."}];
+/* Contenu à distance (Supabase Storage, bucket public « content ») : manifest.json + fichiers, mis en cache sur l'appareil. Repli : contenu intégré. */
+window.REMOTE = window.REMOTE || {};
+const REMOTE_BASE = "https://onbphwzveljizxipvrcw.supabase.co/storage/v1/object/public/content/";
+async function remoteLoad() {
+  try {
+    if (!window.caches) return;
+    const c = await caches.open("monde-remote-v1");
+    const K = "monde_remote_ver_v1";
+    const CK = (k) => location.origin + "/__remote/" + k;
+    let ver = {};
+    try { ver = JSON.parse(localStorage.getItem(K) || "{}"); } catch (e) {}
+    let man = null;
+    try {
+      const r = await fetch(REMOTE_BASE + "manifest.json", { cache: "no-store" });
+      if (r.ok) { await c.put(CK("manifest"), r.clone()); man = await r.json(); }
+    } catch (e) {}
+    if (!man) { const m = await c.match(CK("manifest")); if (m) man = await m.json(); }
+    if (!man || !man.files) return;
+    for (const n of Object.keys(man.files)) {
+      const f = man.files[n];
+      try {
+        if (ver[n] !== f.v || !(await c.match(CK("f:" + n)))) {
+          const r = await fetch(REMOTE_BASE + f.path + "?v=" + encodeURIComponent(f.v), { cache: "no-store" });
+          if (r.ok) { await c.put(CK("f:" + n), r); ver[n] = f.v; }
+        }
+        const m = await c.match(CK("f:" + n));
+        if (m) window.REMOTE[n] = await m.json();
+      } catch (e) {}
+    }
+    try { localStorage.setItem(K, JSON.stringify(ver)); } catch (e) {}
+  } catch (e) {}
+}
+window.addEventListener("load", () => setTimeout(remoteLoad, 800));
+function pedRes() { return Array.isArray(window.REMOTE.ped_res) ? window.REMOTE.ped_res : PED_RES; }
+function pediatrieComp() {
+  a.innerHTML = `<section class="rv-hero"><span class="rv-kicker">Révision · Pédiatrie</span><h1>Compléments du résumé</h1><p>Rubriques du résumé de pédiatrie qui ne sont pas dans les chapitres.</p></section><div class="rv-list">` +
+    pedRes().map((f, i) => `<button class="rv-chapter" onclick="pediatrieCompLire(${i})"><span class="rv-num">${String(i + 1).padStart(2, "0")}</span><span><b>${pedEsc(f.title)}</b><small>Résumé</small></span><strong>›</strong></button>`).join("") +
+    `</div><button class="b g" onclick="pediatrie()">← Chapitres</button>`;
+  window.scrollTo(0, 0);
+}
+function pediatrieCompLire(i) {
+  const f = pedRes()[i];
+  if (!f) return;
+  a.innerHTML = `<div class="hero"><div class="tag">Résumé · Compléments</div><h1>${pedEsc(f.title)}</h1></div><article class="card rv-doc" style="white-space:pre-line">${pedEsc(f.text)}</article><p>` +
+    (i + 1 < pedRes().length ? `<button class="b" onclick="pediatrieCompLire(${i + 1})">Suivant</button> ` : "") +
+    `<button class="b g" onclick="pediatrieComp()">← Rubriques</button></p>`;
   window.scrollTo(0, 0);
 }
 function pediatrieFiche(i) {
