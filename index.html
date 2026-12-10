@@ -7526,7 +7526,7 @@ setInterval(() => {
 function uxCountdown() {
   const m = uxCdText();
   if (!m) return "";
-  return `<div class="countdown-banner">${SVG_ICONS.cal}<span>${m}</span></div>${FIL === "sf" ? "" : `<details class="card fx-wk"><summary>📅 Semaine décisive · programme de révision</summary><table><tr><th>Jour</th><th>Matin</th><th>Soir</th></tr><tr><td>Lun 7</td><td>Médecine J1 à J5</td><td>Médecine J6 à J10</td></tr><tr><td>Mar 8</td><td>Pédiatrie J1 à J5</td><td>Pédiatrie J6 à J10</td></tr><tr><td>Mer 9</td><td>Chirurgie J1 à J5</td><td>Chirurgie J6 à J10</td></tr><tr><td>Jeu 10</td><td>Santé publique J1 à J5</td><td>Santé publique J6 à J10</td></tr><tr><td>Ven 11</td><td>Chirurgie (100 Q, 1 h 30) · Santé publique (100 Q, 1 h 30)</td><td>Médecine (100 Q, 1 h 30) · Pédiatrie (100 Q, 1 h 30)</td></tr><tr><td class="de">Sam 12</td><td class="de" colspan="2">D.E</td></tr><tr><td class="de">Dim 13</td><td class="de" colspan="2">D.E</td></tr></table></details>`}${FIL === "sf" ? "" : ultLocked() ? `<button class="tile row" style="width:100%;margin-bottom:12px;opacity:.6" onclick="uxToast(ULT_MSG)"><span class="e">🔒</span><span><b>Révision ultime</b><small>${ULT_MSG}</small></span></button>` : `<button class="tile row" style="width:100%;margin-bottom:12px" onclick="ultHome()"><span class="e">⚡</span><span><b>Révision ultime</b><small>Examens de 100 questions chronométrés · classement · mes erreurs</small></span></button>`}<button class="tile row att-tile" style="width:100%;margin-bottom:12px" onclick="attHome()"><span class="e">⚠️</span><span><b>Attention</b><small>Nouveaux sujets à ne pas rater</small></span></button>${FIL !== "sf" && rectOpen() ? `<button class="tile row" style="width:100%;margin-bottom:12px" onclick="rectHome()"><span class="e">🔁</span><span><b>Rectifications de la semaine</b><small>Médecine, Pédiatrie et Santé publique : ${RECT.length} corrections · signale une erreur</small></span></button>` : ""}`;
+  return `<div class="countdown-banner">${SVG_ICONS.cal}<span>${m}</span></div>${Date.now() < DE_MSG_FROM ? `<div class="card" style="text-align:center;font-weight:600;margin:8px 0">Tu as déjà fait le plus dur. Chaque question travaillée te rapproche du D.E. Continue, tu es prêt(e).</div>` : ""}${FIL === "sf" ? "" : `<details class="card fx-wk"><summary>📅 Semaine décisive · programme de révision</summary><table><tr><th>Jour</th><th>Matin</th><th>Soir</th></tr><tr><td>Lun 7</td><td>Médecine J1 à J5</td><td>Médecine J6 à J10</td></tr><tr><td>Mar 8</td><td>Pédiatrie J1 à J5</td><td>Pédiatrie J6 à J10</td></tr><tr><td>Mer 9</td><td>Chirurgie J1 à J5</td><td>Chirurgie J6 à J10</td></tr><tr><td>Jeu 10</td><td>Santé publique J1 à J5</td><td>Santé publique J6 à J10</td></tr><tr><td>Ven 11</td><td>Chirurgie (100 Q, 1 h 30) · Santé publique (100 Q, 1 h 30)</td><td>Médecine (100 Q, 1 h 30) · Pédiatrie (100 Q, 1 h 30)</td></tr><tr><td class="de">Sam 12</td><td class="de" colspan="2">D.E</td></tr><tr><td class="de">Dim 13</td><td class="de" colspan="2">D.E</td></tr></table></details>`}${FIL === "sf" ? "" : ultLocked() ? `<button class="tile row" style="width:100%;margin-bottom:12px;opacity:.6" onclick="uxToast(ULT_MSG)"><span class="e">🔒</span><span><b>Révision ultime</b><small>${ULT_MSG}</small></span></button>` : `<button class="tile row" style="width:100%;margin-bottom:12px" onclick="ultHome()"><span class="e">⚡</span><span><b>Révision ultime</b><small>Examens de 100 questions chronométrés · classement · mes erreurs</small></span></button>`}<button class="tile row att-tile" style="width:100%;margin-bottom:12px" onclick="attHome()"><span class="e">⚠️</span><span><b>Attention</b><small>Nouveaux sujets à ne pas rater</small></span></button>${FIL !== "sf" && rectOpen() ? `<button class="tile row" style="width:100%;margin-bottom:12px" onclick="rectHome()"><span class="e">🔁</span><span><b>Rectifications de la semaine</b><small>Médecine, Pédiatrie et Santé publique : ${RECT.length} corrections · signale une erreur</small></span></button>` : ""}`;
 }
 const uxN = (t) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const uxIc = (m) =>
@@ -8594,6 +8594,20 @@ if (!(fxFsI >= 0 && fxFsI < FX_FS.length)) fxFsI = 0;
 fxApplyFs();
 /* quoi de neuf */
 const NEWS = [
+  {
+    id: "n20261210b",
+    d: "10 décembre 2026",
+    f: 1,
+    until: new Date(2026, 11, 11, 20, 0, 0).getTime(),
+    t: "Les 2 derniers jours",
+    l: [
+      "Reprends tes erreurs avec « Révision éclair ».",
+      "Évite de commencer de nouveaux sujets la veille.",
+      "Dors bien et prépare tes documents.",
+    ].concat(FIL === "sf" ? [] : ["La révision ultime s'ouvre aujourd'hui à 18 h."]),
+    go: "fxFlash()",
+    b: "Révision éclair",
+  },
   {
     id: "n20261210a",
     d: "10 décembre 2026",
@@ -9761,7 +9775,7 @@ function fxSetMix(v) {
   fxSettings();
 }
 /* partager le lien de l'application */
-const FX_VER = "2027.01.08";
+const FX_VER = "2027.01.11";
 const FX_URL = "https://le450.github.io/quiz-de-26/",
   FX_SHTXT =
     "Je révise le D.E infirmier avec MON D.E : plus de 3 000 questions corrigées et expliquées, gratuit. Essaie toi aussi :";
