@@ -60,7 +60,7 @@
 
 - Application gratuite. Le compte est facultatif (décision du 2026-12-09) : la progression reste sur l'appareil par défaut, la synchronisation en ligne est optionnelle.
 - Toute nouveauté va d'abord dans la version test (`index-test.html`). Passage en production seulement après validation du propriétaire.
-- Filières : IDE, SFM, ASI/ASO, TBM. Niveaux : L1, L2, L3. Le contenu actuel correspond aux L3. Accès réglé par le tableau `FIL_ACC` dans `index-test.html`. IDE et SFM L3 ont du contenu ; ASI/ASO et TBM sont grisés en attendant leurs listes de matières.
+- Filières : IDE, SFM, ASI/ASO, TBM. Niveaux : L1, L2, L3. Le contenu actuel correspond aux L3. Accès réglé par le tableau `FIL_ACC` dans `index-test.html`. IDE et SFM L3 ont du contenu ; ASI/ASO et TBM ont leurs matières listées mais sont grisés en attendant le contenu. Priorité : les L3 ; L1 et L2 grisés.
 - Hébergement sur GitHub Pages. Chaque nouvelle version est livrée sous le nom `index.html`.
 - Une épreuve est intégrée à la fois. Contrôle `node --check` et contrôle des questions et réponses après chaque épreuve.
 - Le moteur n'est pas modifié sans demande.

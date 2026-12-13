@@ -2,7 +2,7 @@
 
 > À mettre à jour à la fin de chaque session par l'assistant qui a travaillé (Claude ou Codex). Ne jamais déclarer « terminé » sans vérification dans le code ou test réel.
 
-- Dernière mise à jour : 2026-12-09
+- Dernière mise à jour : 2026-12-13
 - Mise à jour par : Claude
 - Branche : `main`
 - Dernier commit observé de `quiz-de-26` : `e9c00ac` (2026-12-08, PDF avec identité, partage à deux boutons). Dernier commit observé de `mon_de-apk` : `c41aafa`
@@ -37,7 +37,13 @@
 | Test : accès par filière et niveau (tableau `FIL_ACC`) : IDE L3 = tout (sans Gynécologie, SR-PF, Santé publique 2) ; SFM L3 = Pédiatrie, Santé publique, Santé publique 2, Gynécologie, SR-PF ; autres niveaux, ASI/ASO et TBM = tout grisé « en cours de téléversement » | Testé en simulation |
 | Test : sections SFM intégrées depuis le fichier du propriétaire (Gynécologie 7 sujets, SR-PF 8, Santé publique 2, cas cliniques) | Testé en simulation |
 
-Reste bloqué pour SFM L3 : Anciens D.E, Mélange national et écrans mélangeant les matières.
+Mises à jour du 2026-12-10 (version test) :
+- SFM L3 : Anciens D.E, Révision nationale, Mélange national, Plan de révision, Études de cas, Recherche, Défi du jour, Révision éclair et Attention sont ouverts et filtrés par matière (Pédiatrie, Santé publique, Gynécologie, SR-PF).
+- IDE L3 ne voit plus Gynécologie, SR-PF ni Santé publique 2.
+- ASI/ASO : matières listées en attente (Médecine, Chirurgie, Santé publique, Pédiatrie, Hygiène hospitalière), sans contenu. Question ouverte : le contenu IDE existant vaut-il pour ASI/ASO L3 ? [À compléter]
+- TBM : matières listées en attente (Parasitologie, Bactériologie-Virologie, Biochimie, Immunologie, Hématologie), sans contenu.
+- Priorité : les L3. L1 et L2 restent grisés pour toutes les filières.
+- `PASSAGE_EN_PRODUCTION.md` : liste d'étapes et retour arrière. À ne pas appliquer avant validation.
 
 À faire par le propriétaire : exécuter `supabase_profil.sql` (colonnes filière, niveau, avatar ; AXI/AXO renommé ASI/ASO), téléverser `content/` à la racine du bucket et dans `test/`, pousser les fichiers test.
 
@@ -112,3 +118,4 @@ Sujets et anciens D.E, RN 2025 et 2026, quiz personnalisé, examen chronométré
 | 2026-12-07 | Claude | Analyse du dépôt. Création des fichiers de mémoire (poussés, `87aa7ba`). Découverte de `mon_de-apk` (WebView). Capacitor abandonné. Workflow mis à jour (pont PDF, partage, AAB). APK validé sur téléphone |
 | 2026-12-08 | Claude | PDF : filigrane, lien, sommaire cliquable, signets (poussé, `e9c00ac`). Partage : bouton unique avec choix avec ou sans réponse. Optimisation ordinateur et raccourcis clavier. Détection de capture (Android 14+). Mémoire mise à jour |
 | 2026-12-09 | Claude | Compléments pédiatrie. Supabase : contenu à distance, compte facultatif, progression en ligne. Version test séparée. Inscription, profil, filière et niveau, accès par filière, sections SFM, logo de test. Mémoire mise à jour |
+| 2026-12-10 | Claude | Version test : filtrage SFM complet, listes de matières ASI/ASO et TBM, liste de passage en production. Rapports mis à jour le 2026-12-13 |
