@@ -1,6 +1,6 @@
 # PROJECT_CONTEXT.md — Mémoire permanente de Mon D.E
 
-> Fichier de référence pour Claude et Codex. Les faits ci-dessous viennent du code du dépôt (vérifiés le 2026-12-08) ou des consignes du propriétaire. Toute autre information est marquée « À confirmer ».
+> Fichier de référence pour Claude et Codex. Les faits ci-dessous viennent du code du dépôt (vérifiés le 2026-12-08, mis à jour le 2026-12-14) ou des consignes du propriétaire. Toute autre information est marquée « À confirmer ».
 
 ## 1. Identité du projet
 
@@ -58,9 +58,11 @@
 
 ## 5. Décisions confirmées par le propriétaire
 
-- Application gratuite. Le compte est facultatif (décision du 2026-12-09) : la progression reste sur l'appareil par défaut, la synchronisation en ligne est optionnelle.
-- Toute nouveauté va d'abord dans la version test (`index-test.html`). Passage en production seulement après validation du propriétaire.
-- Filières : IDE, SFM, ASI/ASO, TBM. Niveaux : L1, L2, L3. Le contenu actuel correspond aux L3. Accès réglé par le tableau `FIL_ACC` dans `index-test.html`. IDE et SFM L3 ont du contenu ; ASI/ASO et TBM ont leurs matières listées mais sont grisés en attendant le contenu. Priorité : les L3 ; L1 et L2 grisés.
+- Application gratuite. Depuis le 2026-12-14, la connexion (Supabase) est obligatoire à l'ouverture : compte, profil (avatar ou photo), filière et niveau. Le premier lancement de la nouvelle année efface les données locales une fois.
+- Depuis le 2026-12-14 (D.E terminé), il n'y a plus de version test séparée : un seul `index.html`. Les livraisons se font seulement à la demande du propriétaire.
+- Filières : IDE, SFM, AS (Auxiliaire de santé, niveaux L1 et L2 seulement), TBM (Technicien de biologie médicale). Niveaux : L1, L2, L3. Le contenu actuel correspond aux L3 IDE et SFM. Accès réglé par le tableau `FIL_ACC`. AS, TBM, L1 et L2 grisés « en cours de téléversement », sans liste de matières.
+- Les questions de la base `exo_questions` (Supabase) alimentent « Exercice personnalisé » (Sujets d'entraînement) sans mise à jour de l'appli. Les réponses des journées de révision priment sur celles du D.E blanc.
+- Pas de section réservée, pas de catégorie Attention, pas de couleurs rouges ajoutées. « Quoi de neuf » repart vide.
 - Hébergement sur GitHub Pages. Chaque nouvelle version est livrée sous le nom `index.html`.
 - Une épreuve est intégrée à la fois. Contrôle `node --check` et contrôle des questions et réponses après chaque épreuve.
 - Le moteur n'est pas modifié sans demande.

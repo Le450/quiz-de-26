@@ -2,7 +2,7 @@
 
 > À mettre à jour à la fin de chaque session par l'assistant qui a travaillé (Claude ou Codex). Ne jamais déclarer « terminé » sans vérification dans le code ou test réel.
 
-- Dernière mise à jour : 2026-12-13
+- Dernière mise à jour : 2026-12-14
 - Mise à jour par : Claude
 - Branche : `main`
 - Dernier commit observé de `quiz-de-26` : `e9c00ac` (2026-12-08, PDF avec identité, partage à deux boutons). Dernier commit observé de `mon_de-apk` : `c41aafa`
@@ -46,6 +46,31 @@ Mises à jour du 2026-12-10 (version test) :
 - `PASSAGE_EN_PRODUCTION.md` : liste d'étapes et retour arrière. À ne pas appliquer avant validation.
 
 À faire par le propriétaire : exécuter `supabase_profil.sql` (colonnes filière, niveau, avatar ; AXI/AXO renommé ASI/ASO), téléverser `content/` à la racine du bucket et dans `test/`, pousser les fichiers test.
+
+## 1 ter. Travaux du 2026-12-14 (après le D.E : nouvelle année, appli neuve)
+
+| Élément | État |
+|---|---|
+| Blanc vs Révision : 11 réponses du D.E blanc alignées sur les journées de révision (la révision prime) | Fait, testé en simulation |
+| « D.E Blanc 2026 » rangé dans Anciens D.E ; tuile d'accueil et entrée du menu retirées | Fait, testé |
+| Fusion du fichier `index.html` du propriétaire (FX_VER 2027.01.28 : explications « Réponse retenue », sujets med25, ped25, chir3, sp4, spcas) avec la version test (comptes, filières) | Fait, testé (IDE, SFM, TBM, IDE L1) |
+| Plus de version test séparée : un seul `index.html` | Décision du propriétaire |
+| Effacement unique des données locales au premier lancement (clé `monde_y2027_v1`) | Fait, testé |
+| Connexion obligatoire (Supabase) : se connecter, créer un compte, mot de passe oublié | Testé en simulation. Essai réel : À confirmer |
+| Profil : 3 avatars ou photo de l'appareil, puis filière (IDE, SFM, AS, TBM) et niveau (L1, L2, L3 ; pas de L3 pour AS) | Testé en simulation |
+| ASI/ASO renommé AS (Auxiliaire de santé). TBM = Technicien de biologie médicale. Listes de matières AS et TBM retirées | Fait. SQL `3_filiere_AS.sql` à exécuter |
+| Couleurs rouges de la catégorie Attention retirées ; catégorie Attention supprimée | Fait |
+| « Exercice personnalisé » dans Sujets d'entraînement : matière, nombre de questions, durée 0 à 1 h 30 | Fait, testé |
+| Base de questions `exo_questions` (Supabase) : chargée par filière et niveau, cache 6 h, compte dans « Ma progression » et les erreurs | Testé en simulation |
+| Section réservée (code, D.E 2026 version A) supprimée | Fait |
+| « Quoi de neuf » vidé | Fait |
+| Nouvelle interface (police Plus Jakarta Sans, dégradé vert d'eau vers violet, mode sombre) | Fait |
+| Accueil : tuiles « Sujets d'entraînement » et « Plan de révision » à la place de « Révision nationale » ; tutoriel mis à jour | Fait, testé |
+| Bouton « Commencer » de la séance du jour qui chevauchait le titre | Corrigé |
+
+SQL exécuté par le propriétaire le 2026-12-14 : `1_tables.sql` (colonnes `filiere`, `niveau`, `avatar` confirmées par capture). À exécuter : `2_questions.sql` (903 questions, une seule fois) si la table est vide, `3_filiere_AS.sql`. À configurer : Authentication → URL Configuration.
+
+En attente : récupération des questions et réponses des 40 formulaires Microsoft Forms de la Révision nationale 2025 avec Claude dans Chrome (extension non connectée le 2026-12-14). Contenu AS, TBM, L1 et L2 : le propriétaire travaille sur les cours.
 
 ## 2. Présent dans le code mais non testé
 
@@ -108,8 +133,9 @@ Sujets et anciens D.E, RN 2025 et 2026, quiz personnalisé, examen chronométré
 
 ## 10. Prochaine tâche recommandée
 
-1. Jusqu'au D.E (2026-12-12) : aucun développement. Révisions. Pousser et tester les éléments du §9 quand le propriétaire est disponible.
-2. Après le D.E : corriger ce que le test sur téléphone révèle, puis paiement, puis Play Store.
+1. Pousser le nouvel `index.html`, exécuter les SQL restants, configurer les adresses de redirection, tester la connexion sur téléphone.
+2. Récupérer les formulaires de la Révision nationale 2025 (Claude dans Chrome).
+3. Ajouter le contenu AS, TBM, L1 et L2. Puis paiement, puis Play Store.
 
 ## 11. Journal des sessions
 
@@ -119,3 +145,4 @@ Sujets et anciens D.E, RN 2025 et 2026, quiz personnalisé, examen chronométré
 | 2026-12-08 | Claude | PDF : filigrane, lien, sommaire cliquable, signets (poussé, `e9c00ac`). Partage : bouton unique avec choix avec ou sans réponse. Optimisation ordinateur et raccourcis clavier. Détection de capture (Android 14+). Mémoire mise à jour |
 | 2026-12-09 | Claude | Compléments pédiatrie. Supabase : contenu à distance, compte facultatif, progression en ligne. Version test séparée. Inscription, profil, filière et niveau, accès par filière, sections SFM, logo de test. Mémoire mise à jour |
 | 2026-12-10 | Claude | Version test : filtrage SFM complet, listes de matières ASI/ASO et TBM, liste de passage en production. Rapports mis à jour le 2026-12-13 |
+| 2026-12-14 | Claude | Réponses blanc alignées sur la révision. Fusion avec le fichier du propriétaire. Appli neuve : connexion obligatoire, profil, filière AS. Exercice personnalisé et base `exo_questions`. Nouvelle interface. Section réservée et Attention supprimées. Quoi de neuf vidé |
