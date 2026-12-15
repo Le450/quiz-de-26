@@ -10216,10 +10216,10 @@ async function sbUpAcc() {
   const c = sbCred();
   if (!c) return;
   sbMsg("Création du compte…", true);
-  const r = await sbFetch("/auth/v1/signup", { method: "POST", body: JSON.stringify(c) });
+  const r = await sbFetch("/auth/v1/signup?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", body: JSON.stringify(c) });
   if (!r.ok) return sbMsg(sbErr(r), false);
-  if (sbSetSess(r.j)) { gaTrack("compte_creation"); sbAccount(); sbMsg("Compte créé. Tu es connecté.", true); }
-  else sbMsg("Compte créé. Vérifie ta boîte e-mail pour confirmer, puis connecte-toi.", true);
+  if (sbSetSess(r.j)) { gaTrack("compte_creation"); { const _w = window.fxSwitchNew(); if (_w) return _w; } sbAccount(); sbMsg("Compte créé. Tu es connecté.", true); }
+  else sbMsg("Compte créé. Vérifie ta boîte e-mail pour confirmer, puis connecte-toi. Regarde aussi dans tes spams (expéditeur : MON D.E).", true);
 }
 async function sbUp() {
   sbMsg("Envoi…", true);
@@ -10438,12 +10438,12 @@ fxWizard = function () {
     const c = cred();
     if (!c) return;
     msg("Création du compte…", true);
-    const r = await sbFetch("/auth/v1/signup", { method: "POST", body: JSON.stringify(c) });
+    const r = await sbFetch("/auth/v1/signup?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", body: JSON.stringify(c) });
     if (!r.ok) return msg(sbErr(r), false);
     if (sbSetSess(r.j)) {
       gaTrack("compte_creation");
       toProfile();
-    } else msg("Compte créé. Confirme ton e-mail, puis reviens te connecter.", true);
+    } else msg("Compte créé. Confirme ton e-mail, puis reviens te connecter. Regarde aussi dans tes spams (expéditeur : MON D.E).", true);
   };
   document.getElementById("fx-ali").onclick = async () => {
     const c = cred();
@@ -13776,10 +13776,11 @@ fxFilApplyM();
     return null;
   }
   function fire(g) {
-    const msgs = [], l0 = lvOf(g.p);
-    BD.forEach((b) => { if (!g.bd.includes(b[1]) && b[4](g)) { g.bd.push(b[1]); g.p += 50; msgs.push("Badge : " + b[2] + " (+50 pts)"); } });
-    const l1 = lvOf(g.p);
-    if (l1 > l0) msgs.push("Niveau " + LV[l1][0] + " atteint !");
+    const nw = [], l0 = lvOf(g.p);
+    BD.forEach((b) => { if (!g.bd.includes(b[1]) && b[4](g)) { g.bd.push(b[1]); g.p += 50; nw.push(b[2]); } });
+    const l1 = lvOf(g.p), msgs = [];
+    if (nw.length) msgs.push(nw.length === 1 ? "Badge : " + nw[0] : nw.length + " badges débloqués");
+    if (l1 > l0) msgs.push("Niveau " + LV[l1][0]);
     if (msgs.length) uxToast(msgs.join(" · "));
   }
   function record(ok) {
@@ -13923,7 +13924,7 @@ fxFilApplyM();
     lastSt = st[0];
   };
   const fcss = document.createElement("style");
-  fcss.textContent = ".gm-fl .icon{width:16px;height:16px;transform:scale(var(--gm-s,1));transform-origin:50% 90%;animation:gmfl 1.1s ease-in-out infinite;filter:drop-shadow(0 0 4px currentColor)}.gm-pop{animation:gmpop .7s ease-out}@keyframes gmfl{0%,100%{transform:scale(var(--gm-s,1)) rotate(-3deg)}50%{transform:scale(calc(var(--gm-s,1)*1.12)) rotate(3deg)}}@keyframes gmpop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.35);opacity:1}100%{transform:scale(1)}}@media (prefers-reduced-motion:reduce){.gm-fl .icon,.gm-pop{animation:none}}#toast{bottom:auto;top:76px;transform:translateX(-50%) translateY(-120px)}#toast.show{transform:translateX(-50%) translateY(0)}";
+  fcss.textContent = ".gm-fl .icon{width:16px;height:16px;transform:scale(var(--gm-s,1));transform-origin:50% 90%;animation:gmfl 1.1s ease-in-out infinite;filter:drop-shadow(0 0 4px currentColor)}.gm-pop{animation:gmpop .7s ease-out}@keyframes gmfl{0%,100%{transform:scale(var(--gm-s,1)) rotate(-3deg)}50%{transform:scale(calc(var(--gm-s,1)*1.12)) rotate(3deg)}}@keyframes gmpop{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.35);opacity:1}100%{transform:scale(1)}}@media (prefers-reduced-motion:reduce){.gm-fl .icon,.gm-pop{animation:none}}#toast{bottom:auto;top:8px;width:max-content;max-width:90vw;padding:8px 14px;font-size:13px;text-align:center;transform:translateX(-50%) translateY(-120px)}#toast.show{transform:translateX(-50%) translateY(0)}#toast .icon{flex-shrink:0;width:16px;height:16px}.gm-fl svg.icon{color:inherit!important;fill:currentColor!important}";
   document.head.appendChild(fcss);
   frame();
 })();
@@ -14004,14 +14005,14 @@ fxFilApplyM();
     if (st.mode === "up") {
       if (p !== ($("onb-pw2").value || "")) return msg("Les deux mots de passe ne sont pas identiques.");
       busy(true, "Création du compte…");
-      const r = await sbFetch("/auth/v1/signup", { method: "POST", body: JSON.stringify({ email: e, password: p }) });
+      const r = await sbFetch("/auth/v1/signup?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", body: JSON.stringify({ email: e, password: p }) });
       busy(false, "Créer mon compte");
       if (!r.ok) return msg(sbErr(r));
-      if (sbSetSess(r.j)) { gaTrack("compte_creation"); return profile(); }
+      if (sbSetSess(r.j)) { gaTrack("compte_creation"); { const _w = window.fxSwitchNew(); if (_w) return _w; } return profile(); }
       st.mode = "in";
       auth();
       $("onb-em").value = e;
-      return msg("Compte créé. Confirme ton e-mail avec le lien reçu, puis connecte-toi.", true);
+      return msg("Compte créé. Confirme ton e-mail avec le lien reçu, puis connecte-toi. Regarde aussi dans tes spams (expéditeur : MON D.E).", true);
     }
     busy(true, "Connexion…");
     const r = await sbFetch("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email: e, password: p }) });
@@ -14131,9 +14132,61 @@ fxFilApplyM();
     level();
   };
   fxAnnounce = fxWizard;
-  sbOut = function () {
+  const _dk = () => FX_KEYS.filter((k) => k !== "quiz_profile_v1" && k !== "quiz_theme_v1");
+  const _hasData = () => { try { return ["quiz_streak_v1", "quiz_badges_v1", "quiz_marks_v1", "quiz_errors_v1"].some((k) => localStorage.getItem(k) !== null); } catch (e) { return false; } };
+  const _ss = sbSetSess;
+  sbSetSess = function (j) {
+    const ok = _ss.apply(this, arguments);
+    try {
+      const id = ok && j && j.user && j.user.id;
+      if (id) {
+        const own = localStorage.getItem("monde_uid_v1");
+        if (!own && _hasData()) localStorage.setItem("monde_uid_v1", id);
+        else if (own !== id) localStorage.setItem("monde_sw_v1", id);
+      }
+    } catch (e) {}
+    return ok;
+  };
+  async function fxSwitch(uid, keepProfile) {
+    try {
+      _dk().forEach((k) => localStorage.removeItem(k));
+      if (!keepProfile) localStorage.removeItem("quiz_profile_v1");
+      const t = await sbTok();
+      if (t) {
+        const r = await sbFetch("/rest/v1/progress?select=data&user_id=eq." + encodeURIComponent(uid), {}, t);
+        if (r.ok && r.j && r.j.length) {
+          const o = r.j[0].data || {};
+          Object.keys(o).forEach((k) => { if (_dk().includes(k) && typeof o[k] === "string") localStorage.setItem(k, o[k]); });
+        }
+      }
+    } catch (e) {}
+    try { localStorage.setItem("monde_uid_v1", uid); localStorage.removeItem("monde_sw_v1"); } catch (e) {}
+    location.reload();
+    return new Promise(() => {});
+  }
+  window.fxSwitchNew = () => { const s = sbSess(), w = localStorage.getItem("monde_sw_v1"); return s && w && w === s.uid ? fxSwitch(s.uid, false) : null; };
+  const _lp = sbLoadProfile;
+  sbLoadProfile = async function () {
+    const ok = await _lp.apply(this, arguments);
+    const s = sbSess(), w = localStorage.getItem("monde_sw_v1");
+    if (s && w && w === s.uid) return fxSwitch(s.uid, !!ok);
+    return ok;
+  };
+  const _to = (ms) => new Promise((r) => setTimeout(() => r(null), ms));
+  sbOut = async function () {
+    let saved = false;
+    try {
+      const s = sbSess(), t = await Promise.race([sbTok(), _to(4000)]);
+      if (s && t) {
+        const r = await Promise.race([sbFetch("/rest/v1/progress?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify([{ user_id: s.uid, data: fxObj(), updated_at: new Date().toISOString() }]) }, t), _to(6000)]);
+        saved = !!(r && r.ok);
+      }
+    } catch (e) {}
+    try {
+      localStorage.removeItem("quiz_profile_v1");
+      if (saved) { _dk().forEach((k) => localStorage.removeItem(k)); localStorage.removeItem("monde_uid_v1"); }
+    } catch (e) {}
     sbSave(null);
-    try { localStorage.removeItem("quiz_profile_v1"); } catch (e) {}
     location.reload();
   };
   const go = () => { if (!ready()) fxWizard(); };
