@@ -13928,6 +13928,276 @@ fxFilApplyM();
   document.head.appendChild(fcss);
   frame();
 })();
+
+
+/* ===== Accès complet (paiement) ===== */
+(function () {
+  "use strict";
+  const PAY = {
+    price: "1 000 F CFA",
+    link: "https://pay.wave.com/m/M_ci_30BtydwqC5E8/c/ci/?amount=1000",
+    wave: "+225 07 48 61 13 71",
+    nom: "Anthoo's",
+    wa: "2250748611371",
+  };
+  const FREE_Q = 20;
+  const TESTBTN = false;
+  const OPEN = true; /* phase de test : tout est libre, les rubriques payantes sont seulement signalées */
+  const LBL = OPEN ? "🕓 Libre pour le moment · payant bientôt" : "🔒 Accès complet";
+  const FORM = "https://forms.gle/t8MbiKj7hUheZWv37";
+  const today = () => new Date().toISOString().slice(0, 10);
+  const lvl = () => { try { return fxNivNow(); } catch (e) { return ""; } };
+  const fil = () => { try { return fxFilNow(); } catch (e) { return ""; } };
+
+  /* message « Quoi de neuf » : phase de test */
+  try {
+    if (OPEN && typeof NEWS !== "undefined" && !NEWS.some((n) => n.id === "test-2026-12"))
+      NEWS.unshift({ id: "test-2026-12", d: "15 décembre 2026", f: true, t: "Application en cours de test",
+        l: ["Tu as accès à toute l'application pour le moment.", "Vérifie bien tout : questions, fiches, cas cliniques, anciens D.E.", "Remplis le formulaire de retour pour nous aider à l'améliorer.", "Plus tard, certaines rubriques seront payantes (" + PAY.price + ", une seule fois)."],
+        go: "window.open('" + FORM + "','_blank')", b: "Remplir le formulaire" });
+  } catch (e) {}
+
+  /* état d'accès */
+  function pgReal() {
+    try {
+      if (lvl() !== "L3") return true;
+      const t = TESTBTN ? localStorage.getItem("monde_pay_test_v1") : null;
+      if (t === "1") return true;
+      if (t === "0") return false;
+      const c = uxLS.get("monde_acc_v1", null), s = sbSess();
+      if (!c || !s || c.uid !== s.uid) return false;
+      return (c.rows || []).some((r) => r.fil === fil() && r.niv === lvl() && (!r.until || r.until >= today()));
+    } catch (e) { return false; }
+  }
+  let pgLast = null;
+  const pgOk = () => (OPEN && lvl() === "L3") || pgReal();
+  async function pgRefresh(force) {
+    pgLast = { why: "" };
+    try {
+      const s = sbSess();
+      if (!s) { pgLast.why = "nosess"; return false; }
+      const c = uxLS.get("monde_acc_v1", null);
+      if (!force && c && c.uid === s.uid && Date.now() - c.ts < 6e5) return false;
+      const t = await sbTok();
+      if (!t) { pgLast.why = "notok"; return false; }
+      const r = await sbFetch("/rest/v1/acces?select=fil,niv,until&user_id=eq." + encodeURIComponent(s.uid), {}, t);
+      pgLast.status = r.status; pgLast.rows = Array.isArray(r.j) ? r.j : null;
+      if (!r.ok || !Array.isArray(r.j)) { pgLast.why = "err"; return false; }
+      uxLS.set("monde_acc_v1", { uid: s.uid, rows: r.j, ts: Date.now() });
+      return true;
+    } catch (e) { pgLast.why = "exc"; return false; }
+  }
+  window.pgReload = async function () {
+    uxToast("Vérification…");
+    await pgRefresh(true);
+    if (pgReal()) { uxToast("Accès complet activé ✅"); menu(); return; }
+    const s = sbSess(), L = pgLast || {}, t = TESTBTN ? localStorage.getItem("monde_pay_test_v1") : null;
+    let m;
+    if (t === "0") m = "Le bouton Accès est sur NON (forcé). Passe-le sur auto.";
+    else if (!s) m = "Tu n'es pas connecté. Connecte-toi avec l'e-mail du paiement.";
+    else if (L.why === "notok") m = "Session expirée. Déconnecte-toi puis reconnecte-toi.";
+    else if (L.why === "err") m = "Erreur de lecture (code " + (L.status || "réseau") + "). Vérifie la table acces et sa règle de lecture.";
+    else if (L.rows && !L.rows.length) m = "Aucun accès trouvé pour " + (s.email || "ce compte") + ". Vérifie l'e-mail utilisé dans l'insert.";
+    else if (L.rows) m = "Accès trouvé pour " + L.rows.map((r) => r.fil + " " + r.niv + " jusqu'au " + r.until).join(" ; ") + ". Ton profil est " + fil() + " " + lvl() + ".";
+    else m = "Pas encore activé. Réessaie après la confirmation.";
+    uxToast(m);
+    const d = document.getElementById("pg-diag"); if (d) d.textContent = m;
+  };
+  setTimeout(() => { pgRefresh(false); }, 1500);
+
+  /* quota gratuit de l'exercice sur mesure */
+  const exoUsed = () => { const o = uxLS.get("monde_exo_day_v1", {}); return o.d === today() ? o.n | 0 : 0; };
+  const exoAdd = (n) => uxLS.set("monde_exo_day_v1", { d: today(), n: exoUsed() + n });
+
+  /* écran de paiement */
+  const LIST = ["Tous les anciens D.E", "Révision nationale et mélange national", "Tous les cas cliniques", "Toutes les fiches de cours", "Examen chronométré", "Exercice sur mesure illimité", "Télécharger en PDF", "Fiches formules"];
+  function waLink(op) {
+    if (!/^\d{8,15}$/.test(PAY.wa)) return "";
+    const s = sbSess(), p = (typeof fxProf !== "undefined" && fxProf) || {};
+    const t = `Bonjour, j'ai payé ${PAY.price} par Wave pour MON D.E.\nNom : ${p.name || ""}\nE-mail : ${(s && s.email) || ""}\nFilière et niveau : ${fil()} · ${lvl()}`;
+    return "https://wa.me/" + PAY.wa + "?text=" + encodeURIComponent(t);
+  }
+  window.pgPaywall = function (what, extra) {
+    const s = sbSess(), u = waLink("Wave");
+    a.innerHTML =
+      `<div class="hero"><div class="tag">🔒 Accès complet</div><h1>${PAY.price}</h1><div>${extra || (what ? what + " demande l'accès complet." : "Cette rubrique demande l'accès complet.")}</div></div>` +
+      `<div class="card"><b>Ce que tu débloques</b><ul style="margin:8px 0 0;padding-left:18px">${LIST.map((x) => `<li>${x}</li>`).join("")}</ul><div class="sub" style="margin-top:10px">Paiement unique. Valable jusqu'à la fin de l'année académique pour ${fxEsc(fil())} · ${fxEsc(lvl())}.</div></div>` +
+      `<div class="card" style="margin-top:12px"><b>Comment payer</b><ol style="margin:8px 0 0;padding-left:18px"><li>Appuie sur « Payer (Wave) ». Le montant est déjà rempli.</li><li>Reviens ici et appuie sur « J'ai payé » pour nous prévenir sur WhatsApp${s && s.email ? " (ton e-mail : " + fxEsc(s.email) + ")" : ""}.</li><li>Ton accès est activé après vérification. Appuie ensuite sur « Actualiser ».</li></ol>` +
+      `<a class="b" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="${PAY.link}" target="_blank" rel="noopener">Payer (Wave)</a>` +
+      (u ? `<a class="b g" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="${u}" target="_blank" rel="noopener">J'ai payé : prévenir sur WhatsApp</a>` : `<div class="sub" style="margin-top:8px">Numéro WhatsApp : [À compléter]</div>`) +
+      `<div class="sub" style="margin-top:10px">Le lien ne s'ouvre pas ? Envoie ${PAY.price} par Wave au ${PAY.wave} (${fxEsc(PAY.nom)}).</div>` +
+      (s ? "" : `<div class="sub" style="margin-top:8px">Connecte-toi à ton compte pour que l'accès soit lié à toi.</div>`) +
+      `</div><div id="pg-diag" class="sub" style="margin:10px 0;font-weight:700"></div><p><button class="b" onclick="pgReload()">Actualiser mon accès</button><button class="b g" onclick="menu()">← Retour</button></p>`;
+    window.scrollTo(0, 0);
+  };
+
+  /* rubriques entièrement payantes */
+  const lock = (name, label) => {
+    const o = window[name];
+    if (typeof o !== "function") return;
+    window[name] = function () {
+      if (pgOk()) return o.apply(this, arguments);
+      return window.pgPaywall(label);
+    };
+  };
+  lock("rn", "La révision nationale");
+  lock("mnHome", "Le mélange national");
+  lock("examSetup", "L'examen chronométré");
+  lock("fxPdf", "Le téléchargement en PDF");
+  lock("uxCards", "Les fiches formules");
+
+  /* anciens D.E : seul le D.E blanc 2026 d'Aboisso est gratuit */
+  const freeAN = () => (((typeof AN !== "undefined" && AN["Blanc 2026"]) || {})["Aboisso"] || []).map((x) => x[1]);
+  const _om = om;
+  om = function (y, k) {
+    _om.apply(this, arguments);
+    if (pgReal()) return;
+    const fr = y === "Blanc 2026" && k === "Aboisso" ? freeAN() : [];
+    a.querySelectorAll('button.tile[onclick^="go("]').forEach((b) => {
+      const m = /^go\('([^']+)'/.exec(b.getAttribute("onclick") || "");
+      if (m && fr.includes(m[1])) return;
+      if (!OPEN) b.setAttribute("onclick", "pgPaywall('Cet ancien D.E')");
+      const sm = b.querySelector("small");
+      if (sm) sm.textContent = LBL;
+    });
+  };
+  const _oy = oy;
+  oy = function () {
+    _oy.apply(this, arguments);
+    if (pgReal()) return;
+    const h = a.querySelector(".hero");
+    if (h) h.insertAdjacentHTML("afterend", OPEN
+      ? `<div class="card" style="margin-bottom:12px">🕓 Version test : tous les D.E sont libres pour le moment. Plus tard, seul le D.E blanc 2026 d'Aboisso restera gratuit.</div>`
+      : `<div class="card" style="margin-bottom:12px">🔓 Gratuit : D.E blanc 2026 · Aboisso. Le reste demande l'accès complet.<br><button class="b" style="margin-top:8px" onclick="pgPaywall('Les anciens D.E')">Débloquer · ${PAY.price}</button></div>`);
+  };
+
+  /* cas cliniques : 2 par matière de l'antenne de Bouaké gratuits */
+  const _fcu = fxCaseUnits;
+  const uid = (u) => u.k + ":" + ((u.m && u.m[0] && u.m[0].u) || "");
+  let FREE_CASE = null;
+  const freeCase = () => {
+    if (FREE_CASE) return FREE_CASE;
+    const km = {};
+    Object.keys(AN).forEach((y) => (AN[y]["Bouaké"] || []).forEach((x) => (km[x[1]] = x[0])));
+    const by = {};
+    fxUnits().filter((u) => u.c && km[u.k] && u.m && u.m.length).forEach((u) => (by[km[u.k]] = by[km[u.k]] || []).push(u));
+    const list = [];
+    Object.keys(by).forEach((m) => by[m].map((u, i) => [u, i]).sort((x, y) => y[0].m.length - x[0].m.length || x[1] - y[1]).slice(0, 2).forEach((x) => list.push({ m, u: x[0] })));
+    return (FREE_CASE = { km, list });
+  };
+  fxCaseUnits = function (m) {
+    if (pgOk()) return _fcu.apply(this, arguments);
+    const f = freeCase();
+    return f.list.filter((x) => m === "Toutes" || x.m === m).map((x) => x.u);
+  };
+  const _fcs = fxCases;
+  fxCases = function () {
+    _fcs.apply(this, arguments);
+    if (pgReal()) return;
+    const f = freeCase(), ids = new Set(f.list.map((x) => uid(x.u)));
+    const full = (function () { const r = _fcu("Toutes"); return { n: r.length, inc: r.filter((u) => ids.has(uid(u))).length }; })();
+    const h = a.querySelector(".hero");
+    if (h && OPEN) h.insertAdjacentHTML("afterend", `<div class="card" style="margin-bottom:12px">🕓 Version test : tous les cas sont libres pour le moment. Plus tard, seuls ${f.list.length} cas (2 par matière, antenne de Bouaké) resteront gratuits.</div>`);
+    else if (h) h.insertAdjacentHTML("afterend", `<div class="card" style="margin-bottom:12px">🔓 ${f.list.length} cas gratuits (2 par matière, antenne de Bouaké). 🔒 ${Math.max(0, full.n - full.inc)} autres cas avec l'accès complet.<br><button class="b" style="margin-top:8px" onclick="pgPaywall('Tous les cas cliniques')">Débloquer · ${PAY.price}</button></div>`);
+  };
+
+  /* fiches de cours : 5 fiches de pédiatrie gratuites */
+  const _pf = pediatrieFiche;
+  pediatrieFiche = function (i) {
+    if (pgOk() || i < 5) return _pf.apply(this, arguments);
+    return window.pgPaywall("Cette fiche de cours");
+  };
+  const _ped = pediatrie;
+  pediatrie = function () {
+    _ped.apply(this, arguments);
+    if (pgReal()) return;
+    a.querySelectorAll('button[onclick^="pediatrieFiche("]').forEach((b) => {
+      const i = +/\((\d+)\)/.exec(b.getAttribute("onclick"))[1];
+      if (i >= 5) { const sm = b.querySelector("small"); if (sm) sm.textContent = LBL; }
+    });
+    a.querySelectorAll('button[onclick="pediatrieComp()"] small').forEach((sm) => { sm.textContent = LBL; });
+  };
+  lock("pediatrieComp", "Les compléments du résumé");
+  const _rc = revisionChapitres;
+  revisionChapitres = function () {
+    _rc.apply(this, arguments);
+    if (pgReal()) return;
+    a.querySelectorAll('button[onclick^="revisionChapitre("] small').forEach((sm) => { sm.textContent = LBL; });
+  };
+  lock("revisionChapitre", "Cette fiche de cours");
+
+  /* exercice sur mesure : 20 questions gratuites par jour */
+  const _es = exoStart;
+  exoStart = function () {
+    if (pgOk()) return _es.apply(this, arguments);
+    const left = Math.max(0, FREE_Q - exoUsed());
+    if (left <= 0) return window.pgPaywall("", `Tu as fait tes ${FREE_Q} questions gratuites d'aujourd'hui. Reviens demain ou débloque l'accès complet.`);
+    const n = Math.max(1, Math.min(exoN, exoPool(exoSub).length, left));
+    exoN = n;
+    exoAdd(n);
+    return _es.apply(this, arguments);
+  };
+  const _se = exoSetup;
+  exoSetup = function () {
+    const r = _se.apply(this, arguments);
+    if (!pgReal()) {
+      const h = a.querySelector(".hero"), left = Math.max(0, FREE_Q - exoUsed());
+      if (h && OPEN) h.insertAdjacentHTML("afterend", `<div class="card" style="margin-bottom:12px">🕓 Version test : exercice illimité pour le moment. Plus tard, ${FREE_Q} questions gratuites par jour.</div>`);
+      else if (h) h.insertAdjacentHTML("afterend", `<div class="card" style="margin-bottom:12px">🔓 Gratuit : ${left} / ${FREE_Q} questions aujourd'hui.<br><button class="b" style="margin-top:8px" onclick="pgPaywall('L\\'exercice illimité')">Illimité · ${PAY.price}</button></div>`);
+    }
+    return r;
+  };
+
+  /* accueil : carte « Débloquer » ou pastille « Accès complet » */
+  function homeInject() {
+    try {
+      if (lvl() !== "L3" || /En cours de téléversement/.test(a.textContent)) return;
+      const h = a.querySelector(".fx-hello");
+      if (!h) return;
+      const real = pgReal(), cur = a.querySelector(".pg-home");
+      if (real) {
+        if (cur) cur.remove();
+        const s = sbSess(), k = (s ? s.uid : "test") + "|" + fil() + "|" + lvl();
+        if (uxLS.get("monde_acc_seen_v1", "") !== k) { uxLS.set("monde_acc_seen_v1", k); uxToast("Accès complet activé ✅"); }
+        return;
+      }
+      if (cur) return;
+      h.insertAdjacentHTML("afterend", OPEN
+        ? `<div class="card pg-home" style="margin:10px 0"><b>🧪 Version test : accès libre à tout</b><div class="sub" style="margin:6px 0 10px">Vérifie bien tout et dis-nous ce que tu en penses. Plus tard, certaines rubriques seront payantes (${PAY.price}, une seule fois).</div><a class="b" style="display:block;text-align:center;text-decoration:none;margin:0" href="${FORM}" target="_blank" rel="noopener">Remplir le formulaire de retour</a></div>`
+        : `<button class="tile row pg-home" style="width:100%;margin:10px 0" onclick="pgPaywall('')"><span class="e">🔓</span><span><b>Débloquer l'accès complet</b><small>${PAY.price} · une seule fois · jusqu'à la fin de l'année</small></span></button>`);
+    } catch (e) {}
+  }
+  let hraf = 0;
+  new MutationObserver(() => { cancelAnimationFrame(hraf); hraf = requestAnimationFrame(homeInject); }).observe(document.body, { childList: true, subtree: true });
+  homeInject();
+
+  /* tiroir : cadenas sur les rubriques payantes */
+  const _dr = fxDrawer;
+  fxDrawer = function () {
+    _dr.apply(this, arguments);
+    setTimeout(() => {
+      if (pgReal()) return;
+      ["oy()", "rn()", "mnHome()", "fxPdf()", "examSetup()", "uxCards(0)"].forEach((f) => {
+        document.querySelectorAll('#fx-dr button[onclick="fxGoTo(\'' + f + '\')"] span').forEach((sp) => { if (!sp.querySelector(".pg-k")) sp.insertAdjacentHTML("beforeend", ' <span class="pg-k">' + (OPEN ? "🕓" : "🔒") + '</span>'); });
+      });
+    }, 40);
+  };
+
+  /* bouton de test : auto / accès forcé / accès coupé */
+  if (TESTBTN) {
+    const b = document.createElement("button");
+    b.id = "pg-test";
+    b.style.cssText = "position:fixed;left:8px;bottom:50px;z-index:9999;background:#0A0A0F;color:#fff;border:1px solid #D4A847;border-radius:8px;padding:6px 10px;font:700 12px Montserrat,sans-serif;opacity:.85";
+    const lab = () => { const t = localStorage.getItem("monde_pay_test_v1"); b.textContent = "Accès : " + (t === "1" ? "OUI (forcé)" : t === "0" ? "NON (forcé)" : "auto"); };
+    b.onclick = () => {
+      const t = localStorage.getItem("monde_pay_test_v1");
+      localStorage.setItem("monde_pay_test_v1", t === "1" ? "0" : t === "0" ? "" : "1");
+      uxLS.set("monde_acc_seen_v1", ""); lab(); menu();
+    };
+    lab();
+    document.body.appendChild(b);
+  }
+})();
 </script>
 <script>/* ===== Écran d'accueil 2027 : connexion Supabase → profil (avatar ou photo) → filière et niveau ===== */
 (function () {
