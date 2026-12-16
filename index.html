@@ -6473,7 +6473,7 @@ let Qs,
   again,
   qm = "",
   qn = 20;
-const H = (t) => `<h1>DE blanc – INFAS${t ? " · " + t : ""}</h1>`;
+const H = (t) => { let L3 = true; try { L3 = fxNivNow() === "L3"; } catch (e) {} return `<h1>${L3 ? "DE blanc – INFAS" + (t ? " · " + t : "") : t || "MON D.E"}</h1>`; };
 function menu() {
   a.innerHTML =
     `<div class="hero"><div class="tag">📢 Sujets D.E blanc 2026</div><h1>MON D.E · Sujets</h1><div>Entraîne-toi par antenne et par matière, avec la correction après chaque question.</div></div><div class="sec">🏫 Choisis ton antenne</div><div class="grid">` +
@@ -10036,7 +10036,7 @@ function fxHomeV2() {
     if (anchor && !a.querySelector(".fx-course-home"))
       anchor.insertAdjacentHTML(
         "afterend",
-        `<button class="tile row fx-course-home" style="width:100%;margin:10px 0;text-align:left" onclick="revisionHub()"><span class="e">${SVG_ICONS.book}</span><span><b>Fiche de cours</b><small>Pédiatrie · Santé publique · Chirurgie</small></span></button>`,
+        `<button class="tile row fx-course-home" style="width:100%;margin:10px 0;text-align:left" onclick="revisionHub()"><span class="e">${SVG_ICONS.book}</span><span><b>Fiche de cours</b><small>${(typeof fxFilNow === "function" ? fxFilNow() : "IDE") === "SFM" ? "Pédiatrie · Santé publique" : "Pédiatrie · Santé publique · Chirurgie"}</small></span></button>`,
       );
   }
   if (pgc) a.querySelector(".fx-pr").append(pgc);
@@ -12073,7 +12073,7 @@ function exoPool(m) {
   EXO_REM.filter((x) => !m || x.matiere === m).forEach((x) => add([x.q[0], x.q[1], x.q[2], x.q[3], x.q[4] === undefined ? null : x.q[4], !!x.q[5]]));
   return out;
 }
-const exoMats = () => (fxL1() ? Object.keys(COMPOS) : ["Médecine", "Pédiatrie", "Chirurgie", "Santé publique"]).filter((m) => exoPool(m).length);
+const exoMats = () => (fxL1() ? Object.keys(COMPOS) : ["Médecine", "Pédiatrie", "Chirurgie", "Santé publique", "Gynécologie", "SR-PF"]).filter((m) => exoPool(m).length);
 const exoLbl = (n) => (n <= 0 ? "Aucun chrono" : n >= 60 ? Math.floor(n / 60) + " h" + (n % 60 ? " " + String(n % 60).padStart(2, "0") : "") : n + " min");
 function exoSetup() {
   exoRefresh().then((ch) => { if (ch && document.getElementById("exo-lbl")) exoSetup(); });
@@ -13558,7 +13558,7 @@ const FIL_LISTE = {};
 const FIL_SFLBL = ["Gynécologie", "SR-PF", "Santé publique 2"];
 const FIL_SFKEYS = new Set(["bk6s2", "gyabj", "gykg", "gyabg", "gyag", "gydl", "gyab6", "gymn", "srabj", "srkg", "srabg", "srag", "srdl", "srab6", "srmn", "srbk6"]);
 const FIL_GATED = ["fxSujets", "oy", "rn", "ent", "revisionHub", "mnHome", "fxPlan", "fxFlash", "fxCases", "fxFind", "fxDefi", "attHome", "exoSetup", "examSetup", "pediatrie", "qz", "fxStatsPage", "uxBadges", "uxMarks", "uxCards", "fxPdf"];
-const FIL_SFM_OK = ["fxSujets", "qz", "examSetup", "rn", "ent", "oy", "mnHome", "fxPlan", "fxFlash", "fxCases", "fxFind", "fxDefi", "attHome", "exoSetup", "revisionHub", "pediatrie", "fxStatsPage", "uxBadges", "uxMarks", "uxCards", "fxPdf"];
+const FIL_SFM_OK = ["fxSession", "draftResume", "pgPaywall", "pgReload", "pgRefresh", "fxSujets", "qz", "examSetup", "rn", "ent", "oy", "mnHome", "fxPlan", "fxFlash", "fxCases", "fxFind", "fxDefi", "attHome", "exoSetup", "revisionHub", "pediatrie", "fxStatsPage", "uxBadges", "uxMarks", "uxCards", "fxPdf"];
 const FIL_MORIG = {};
 Object.keys(M).forEach((k) => (FIL_MORIG[k] = M[k].slice()));
 const FIL_RN = {}, FIL_ENT = {}, FIL_RND = {};
@@ -13667,7 +13667,7 @@ fxFilApplyM();
 
 (function () {
   const ESS = ["menu", "fxShareApp", "fxDrawer", "fxNews", "fxTutoStart", "fxSettings", "fxGoTo", "fxOvClose"];
-  const L1OK = ["fxSession", "ent", "fxPlan", "fxStatsPage", "fxFlash", "fxFind", "uxBadges", "uxMarks"];
+  const L1OK = ["draftResume", "fxSession", "ent", "fxPlan", "fxStatsPage", "fxFlash", "fxFind", "uxBadges", "uxMarks"];
   const okFn = (n) => ESS.includes(n) || (fxL1() ? L1OK.includes(n) : fxFilOff() ? false : fxFilPartial() ? FIL_SFM_OK.includes(n) : true);
   const fname = (o) => { const m = /fxGoTo\('(\w+)\(/.exec(o) || /^\s*(\w+)\(/.exec(o); return m ? m[1] : null; };
   let busy = false;
@@ -13704,7 +13704,7 @@ fxFilApplyM();
   let raf = 0;
   new MutationObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(clean); }).observe(document.body, { childList: true, subtree: true });
   const op = window.fxPlan;
-  window.fxPlan = function () { if (fxL1()) return fxFilGate("Plan de révision"); return op.apply(this, arguments); };
+  window.fxPlan = function () { return op.apply(this, arguments); };
 })();
 
 (function () {
@@ -13953,7 +13953,7 @@ fxFilApplyM();
   try {
     if (OPEN && typeof NEWS !== "undefined" && !NEWS.some((n) => n.id === "test-2026-12"))
       NEWS.unshift({ id: "test-2026-12", d: "15 décembre 2026", f: true, t: "Application en cours de test",
-        l: ["Tu as accès à toute l'application pour le moment.", "Vérifie bien tout : questions, fiches, cas cliniques, anciens D.E.", "Remplis le formulaire de retour pour nous aider à l'améliorer.", "Plus tard, certaines rubriques seront payantes (" + PAY.price + ", une seule fois)."],
+        l: ["Tu as accès à toute l'application pour le moment.", "Vérifie bien tout : questions, corrections et rubriques.", "Remplis le formulaire de retour pour nous aider à l'améliorer.", "Plus tard, certaines rubriques seront payantes (" + PAY.price + ", une seule fois)."],
         go: "window.open('" + FORM + "','_blank')", b: "Remplir le formulaire" });
   } catch (e) {}
 
@@ -14077,12 +14077,16 @@ fxFilApplyM();
   let FREE_CASE = null;
   const freeCase = () => {
     if (FREE_CASE) return FREE_CASE;
-    const km = {};
-    Object.keys(AN).forEach((y) => (AN[y]["Bouaké"] || []).forEach((x) => (km[x[1]] = x[0])));
+    /* Bouaké d'abord ; si une matière n'y a pas assez de cas : Aboisso, puis les autres antennes */
+    const ORD = ["Bouaké", "Aboisso"], ants = [];
+    Object.keys(AN).forEach((y) => Object.keys(AN[y]).forEach((n) => { if (!ants.includes(n)) ants.push(n); }));
+    ants.sort((p, q) => { const i = ORD.indexOf(p), j = ORD.indexOf(q); return (i < 0 ? 9 : i) - (j < 0 ? 9 : j); });
+    const km = {}, ka = {};
+    ants.forEach((n) => Object.keys(AN).forEach((y) => (AN[y][n] || []).forEach((x) => { if (!km[x[1]]) { km[x[1]] = x[0].replace(/ 2$/, ""); ka[x[1]] = n; } })));
     const by = {};
-    fxUnits().filter((u) => u.c && km[u.k] && u.m && u.m.length).forEach((u) => (by[km[u.k]] = by[km[u.k]] || []).push(u));
+    fxUnits().filter((u) => u.c && km[u.k] && u.m && u.m.length >= 2).forEach((u, i) => (by[km[u.k]] = by[km[u.k]] || []).push([u, i]));
     const list = [];
-    Object.keys(by).forEach((m) => by[m].map((u, i) => [u, i]).sort((x, y) => y[0].m.length - x[0].m.length || x[1] - y[1]).slice(0, 2).forEach((x) => list.push({ m, u: x[0] })));
+    Object.keys(by).forEach((m) => by[m].sort((x, y) => ants.indexOf(ka[x[0].k]) - ants.indexOf(ka[y[0].k]) || y[0].m.length - x[0].m.length || x[1] - y[1]).slice(0, 2).forEach((x) => list.push({ m, u: x[0] })));
     return (FREE_CASE = { km, list });
   };
   fxCaseUnits = function (m) {
@@ -14097,8 +14101,8 @@ fxFilApplyM();
     const f = freeCase(), ids = new Set(f.list.map((x) => uid(x.u)));
     const full = (function () { const r = _fcu("Toutes"); return { n: r.length, inc: r.filter((u) => ids.has(uid(u))).length }; })();
     const h = a.querySelector(".hero");
-    if (h && OPEN) h.insertAdjacentHTML("afterend", `<div class="card" style="margin-bottom:12px">🕓 Version test : tous les cas sont libres pour le moment. Plus tard, seuls ${f.list.length} cas (2 par matière, antenne de Bouaké) resteront gratuits.</div>`);
-    else if (h) h.insertAdjacentHTML("afterend", `<div class="card" style="margin-bottom:12px">🔓 ${f.list.length} cas gratuits (2 par matière, antenne de Bouaké). 🔒 ${Math.max(0, full.n - full.inc)} autres cas avec l'accès complet.<br><button class="b" style="margin-top:8px" onclick="pgPaywall('Tous les cas cliniques')">Débloquer · ${PAY.price}</button></div>`);
+    if (h && OPEN) h.insertAdjacentHTML("afterend", `<div class="card" style="margin-bottom:12px">🕓 Version test : tous les cas sont libres pour le moment. Plus tard, seuls ${f.list.length} cas (2 par matière, pris d'abord à Bouaké, sinon à Aboisso ou ailleurs) resteront gratuits.</div>`);
+    else if (h) h.insertAdjacentHTML("afterend", `<div class="card" style="margin-bottom:12px">🔓 ${f.list.length} cas gratuits (2 par matière, pris d'abord à Bouaké, sinon à Aboisso ou ailleurs). 🔒 ${Math.max(0, full.n - full.inc)} autres cas avec l'accès complet.<br><button class="b" style="margin-top:8px" onclick="pgPaywall('Tous les cas cliniques')">Débloquer · ${PAY.price}</button></div>`);
   };
 
   /* fiches de cours : 5 fiches de pédiatrie gratuites */
@@ -14215,6 +14219,7 @@ fxFilApplyM();
 
   function shell(step, title, sub, body) {
     let o = $("onb");
+    const _same = !!o && o.dataset.step === String(step) + "|" + title, _y = o ? o.scrollTop : 0;
     if (!o) {
       document.body.insertAdjacentHTML("beforeend", '<div id="onb" role="dialog" aria-modal="true" aria-label="Bienvenue sur MON D.E"></div>');
       o = $("onb");
@@ -14224,7 +14229,9 @@ fxFilApplyM();
       `<div class="onb-top"><div class="onb-brand"><div class="onb-mark">D.E</div><div><b>MON D.E</b><small>Réviser ensemble, réussir ensemble</small></div></div>` +
       `<h1>${title}</h1><p>${sub}</p><div class="onb-steps">${[1, 2, 3].map((n) => `<i class="${n <= step ? "on" : ""}"></i>`).join("")}</div></div>` +
       `<div class="onb-sheet">${body}</div>`;
-    o.scrollTop = 0;
+    o.dataset.step = String(step) + "|" + title;
+    o.scrollTop = _same ? _y : 0;
+    if (_same) requestAnimationFrame(() => { o.scrollTop = _y; });
   }
   const msg = (t, ok) => {
     const e = $("onb-msg");
@@ -14462,6 +14469,157 @@ fxFilApplyM();
   const go = () => { if (!ready()) fxWizard(); };
   if (document.readyState === "complete") setTimeout(go, 0);
   else window.addEventListener("load", () => setTimeout(go, 0));
+})();
+</script>
+<script>/* ===== Corrections check-up 16/12 ===== */
+(function () {
+  const lvl = () => { try { return fxNivNow(); } catch (e) { return "L3"; } };
+  const fil = () => { try { return fxFilNow(); } catch (e) { return "IDE"; } };
+  const isSF = () => fil() === "SFM" && lvl() !== "L1";
+
+  /* Matière manquante des questions de compos (stats L1) et des sujets SFM */
+  const GY = ["gyabj", "gykg", "gyabg", "gyag", "gydl", "gyab6", "gymn"];
+  const SR = ["srabj", "srkg", "srabg", "srag", "srdl", "srab6", "srmn", "srbk6"];
+  try {
+    GY.forEach((k) => (EXO_MAT[k] = "Gynécologie"));
+    SR.forEach((k) => (EXO_MAT[k] = "SR-PF"));
+    EXO_MAT.bk6s2 = "Santé publique";
+  } catch (e) {}
+  let ANM = null;
+  const _ix = window.fxIdx;
+  window.fxIdx = function () {
+    const r = _ix.apply(this, arguments);
+    try {
+      if (!ANM) { ANM = {}; Object.keys(FIL_AN).forEach((y) => Object.keys(FIL_AN[y]).forEach((n) => FIL_AN[y][n].forEach((x) => { if (!ANM[x[1]]) ANM[x[1]] = x[0].replace(/ 2$/, ""); }))); }
+      r.all.forEach((x) => { if (!x.mat) x.mat = EXO_MAT[x.k] || ANM[x.k] || ""; });
+      /* L1 : questions de compos aussi présentes dans un sujet L3 (sinon comptées en moins) */
+      if (fxL1() && !r._l1) {
+        r._l1 = true;
+        Object.keys(COMPOS).forEach((m) => COMPOS[m].forEach((x) => (D[x[1]] ? D[x[1]].Q : []).forEach((q, j) => {
+          const u = fxId(q);
+          if (!r.by[u]) { const it = { u, k: x[1], j, mat: m, q: [q[0], q[1], q[2], q[3], q[4] === undefined ? null : q[4], !!q[5]] }; r.all.push(it); r.by[u] = it; }
+        })));
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  /* Compteurs L1 : même règle partout (questions distinctes dans la matière) */
+  const _pool = window.exoPool;
+  window.exoPool = function (m) {
+    if (!fxL1()) return _pool.apply(this, arguments);
+    const seen = new Set(), out = [];
+    (m ? [m] : Object.keys(COMPOS)).forEach((mm) => (COMPOS[mm] || []).forEach((x) => (D[x[1]] ? D[x[1]].Q : []).forEach((q) => {
+      const u = fxId(q);
+      if (!seen.has(u)) { seen.add(u); out.push([q[0], q[1], q[2], q[3], q[4] === undefined ? null : q[4], !!q[5]]); }
+    })));
+    return out;
+  };
+
+  /* Cas cliniques SFM coupés en morceaux : un seul énoncé par cas */
+  try {
+    const join = (k, a, b, extra) => {
+      const Q = D[k] && D[k].Q;
+      if (!Q) return;
+      const parts = [];
+      for (let i = a - 1; i < b; i++) { const c = Q[i][4]; if (c && !parts.some((p) => p === c)) parts.push(c); }
+      let full;
+      if (extra === "prefix") {
+        const base = parts.reduce((s, p) => { let n = 0; while (n < s.length && n < p.length && s[n] === p[n]) n++; return s.slice(0, n); });
+        full = base.trim() + "\n\n" + parts.map((p) => p.slice(base.length).trim()).filter((p, i, t) => p && t.indexOf(p) === i).join("\n\n");
+      } else full = parts.join("\n\n");
+      for (let i = a - 1; i < b; i++) Q[i][4] = full;
+    };
+    if (D.gyag) { join("gyag", 1, 14); for (let i = 14; i < D.gyag.Q.length; i++) D.gyag.Q[i][4] = null; }
+    if (D.gydl) join("gydl", 37, 50, "prefix");
+    if (D.srbk6) join("srbk6", 41, 49);
+    [["bkm", 55, 60], ["agm", 1, 5], ["bk6m", 45, 50], ["r6s1", 40, 50]].forEach((x) => D[x[0]] && join(x[0], x[1], x[2], "prefix"));
+    fxIX = null;
+  } catch (e) {}
+
+  /* Plan de révision : plus de compte à rebours tant que la date du prochain D.E n'est pas fixée */
+  const _plan = window.fxPlan;
+  window.fxPlan = function () {
+    const r = _plan.apply(this, arguments);
+    try {
+      const dd = fxDays();
+      if (lvl() !== "L3" || dd < 0) {
+        const P = fxQuota(), h = a.querySelector(".hero h1"), t = a.querySelector(".hero > div:not(.tag)");
+        if (h) h.textContent = "Ton plan de révision";
+        if (t) t.textContent = P.left > 0 ? "Il te reste " + P.left + " questions à voir. À " + P.q + " questions par jour, tu auras tout vu en " + Math.ceil(P.left / P.q) + " jours." : "Tu as vu toutes les questions. Continue avec la révision éclair.";
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  /* Fiches de cours SFM : Pédiatrie et Santé publique (Gynécologie et SR-PF à venir) */
+  const _rh = window.revisionHub;
+  window.revisionHub = function () {
+    const r = _rh.apply(this, arguments);
+    if (isSF()) {
+      try {
+        a.querySelectorAll(".rv-subject").forEach((b) => { if (/chirurg|médecine/i.test(b.textContent)) b.remove(); });
+        const g = a.querySelector(".rv-grid");
+        if (g) ["Gynécologie", "SR-PF"].forEach((m) => g.insertAdjacentHTML("beforeend", `<button class="rv-subject" style="opacity:.6" onclick="uxToast('Cours en préparation')"><span>⏳</span><b>${m}</b><small>En préparation</small></button>`));
+      } catch (e) {}
+    }
+    return r;
+  };
+  /* Profil : la date de verrouillage (filière et niveau) ne doit pas se perdre à l'enregistrement */
+  const _fsp = window.fxSaveProfile;
+  window.fxSaveProfile = function () {
+    const old = fxProf ? JSON.parse(JSON.stringify(fxProf)) : null;
+    const r = _fsp.apply(this, arguments);
+    try {
+      if (old && fxProf && old.av && old.av.lk) {
+        fxProf.av = fxProf.av || {};
+        fxProf.av.lk = old.av.lk;
+        if (Date.now() - old.av.lk > 48 * 36e5 && old.fil && old.niv) { fxProf.fil = old.fil; fxProf.niv = old.niv; }
+        uxLS.set("quiz_profile_v1", fxProf);
+        try { sbPushProfile(); } catch (e) {}
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  /* Questions sans bonne réponse (L3) : correction claire */
+  try {
+    [["am", 26], ["am", 49], ["ks", 24], ["bk6m", 23], ["bk6c", 33], ["r6m7", 21]].forEach(([k, i]) => {
+      const q = D[k] && D[k].Q[i - 1];
+      if (!q || q[2]) return;
+      let t = String(q[3] || "").replace(/^Aucune( proposition juste)?\s*:\s*/i, "").replace(/\s*Aucune réponse retenue\.?$/i, "");
+      t = t.charAt(0).toUpperCase() + t.slice(1);
+      if (!/^Aucune réponse n'est juste/.test(t)) q[3] = "Aucune réponse n'est juste. " + t;
+    });
+    /* Propositions en double : la copie devient une proposition fausse */
+    const fix = (k, i, j, txt) => { const q = D[k] && D[k].Q[i - 1]; if (q && q[1][j] !== undefined && !String(q[2]).includes("ABCDEF"[j])) q[1][j] = txt; };
+    fix("srabg", 26, 2, "Du 1er au 7e jour.");
+    fix("srkg", 55, 1, "Reprendre les rapports sexuels le jour même de l'intervention");
+    fix("srkg", 55, 2, "Arrêter toute contraception pendant un an avant l'intervention");
+    fix("srbk6", 48, 4, "Insertion à domicile par la patiente elle-même");
+    fix("d6m", 26, 2, "Bradycardie");
+    fix("d6m", 26, 3, "Toux sèche");
+    fix("r6m3", 19, 2, "Bradycardie");
+    fix("r6m3", 19, 3, "Toux sèche");
+    fix("c_phc", 1, 3, "40 °C");
+    ["d6m", "r6m3"].forEach((k) => { const q = D[k] && D[k].Q[k === "d6m" ? 25 : 18]; if (q) q[3] = q[3].replace(/\s*Deux propositions sont coupées dans le sujet\.?/, ""); });
+    fxIX = null;
+  } catch (e) {}
+
+  /* Tutoriel : étape « Fiche de cours » adaptée ; message si le niveau n'a pas encore de contenu */
+  try {
+    const i = FX_TUTO.findIndex((x) => x.h === "Fiche de cours");
+    if (i >= 0) {
+      if (fxL1()) FX_TUTO.splice(i, 1);
+      else if (isSF()) FX_TUTO[i].p = "Ouvre les résumés de pédiatrie et de santé publique. Gynécologie et SR-PF arrivent bientôt.";
+    }
+  } catch (e) {}
+  const _tuto = window.fxTutoStart;
+  window.fxTutoStart = function () {
+    if (!fxL1() && fxFilOff()) { menu(); return uxToast("Le tutoriel sera disponible quand le contenu de ton niveau sera en ligne."); }
+    return _tuto.apply(this, arguments);
+  };
+  if (isSF()) document.querySelectorAll(".fx-course-home small").forEach((x) => (x.textContent = "Pédiatrie · Santé publique"));
 })();
 </script>
 </body></html>
