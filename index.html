@@ -14606,6 +14606,58 @@ fxFilApplyM();
     fxIX = null;
   } catch (e) {}
 
+  /* Envoi automatique de la progression : à la fin de chaque quiz et quand on quitte l'appli après avoir révisé */
+  let dirty = false, busy = false, last = 0;
+  const autoPush = async (force) => {
+    try {
+      const s = sbSess();
+      if (!s || !dirty || busy) return;
+      if (!force && Date.now() - last < 60000) return;
+      busy = true;
+      const t = await sbTok();
+      if (!t) return;
+      const r = await sbFetch("/rest/v1/progress?on_conflict=user_id", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify([{ user_id: s.uid, data: fxObj(), updated_at: new Date().toISOString() }]),
+      }, t);
+      if (r && r.ok) { dirty = false; last = Date.now(); }
+    } catch (e) {} finally { busy = false; }
+  };
+  const _end = window.end;
+  window.end = function () {
+    const r = _end.apply(this, arguments);
+    dirty = true;
+    setTimeout(() => autoPush(true), 500);
+    return r;
+  };
+  const _rec = window.fxRec;
+  if (typeof _rec === "function") window.fxRec = function () { dirty = true; return _rec.apply(this, arguments); };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") autoPush(true); });
+  setInterval(() => autoPush(false), 120000);
+
+  /* E-mail non confirmé : bouton pour renvoyer l'e-mail de confirmation */
+  window.fxResend = async function (btn) {
+    const em = ["onb-em", "fx-aem", "sb-em"].map((i) => document.getElementById(i)).find((e) => e && e.value);
+    const email = em ? em.value.trim() : "";
+    if (!/^\S+@\S+\.\S+$/.test(email)) return uxToast("Entre d'abord ton e-mail.");
+    btn.disabled = true; btn.textContent = "Envoi…";
+    const r = await sbFetch("/auth/v1/resend?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", body: JSON.stringify({ type: "signup", email }) });
+    btn.disabled = false;
+    if (r.ok) { btn.textContent = "E-mail renvoyé ✅"; uxToast("E-mail renvoyé. Regarde aussi dans tes spams (expéditeur : MON D.E)."); }
+    else { btn.textContent = "Renvoyer l'e-mail de confirmation"; uxToast(r.status === 429 ? "Trop de demandes. Réessaie dans quelques minutes." : "Envoi impossible. Réessaie plus tard."); }
+  };
+  const addResend = () => {
+    ["onb-msg", "fx-amsg", "sb-msg"].forEach((id) => {
+      const m = document.getElementById(id);
+      if (!m) return;
+      const need = /Confirme d'abord ton e-mail/.test(m.textContent), b = m.parentNode && m.parentNode.querySelector(".fx-resend");
+      if (need && !b) m.insertAdjacentHTML("afterend", `<button type="button" class="b g fx-resend" style="width:100%;margin-top:8px" onclick="fxResend(this)">Renvoyer l'e-mail de confirmation</button>`);
+      else if (!need && b && !/renvoyé/.test(b.textContent)) b.remove();
+    });
+  };
+  new MutationObserver(addResend).observe(document.body, { childList: true, subtree: true, characterData: true });
+
   /* Tutoriel : étape « Fiche de cours » adaptée ; message si le niveau n'a pas encore de contenu */
   try {
     const i = FX_TUTO.findIndex((x) => x.h === "Fiche de cours");
