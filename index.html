@@ -10849,7 +10849,7 @@ fxFilApplyM();
     if (!/^\S+@\S+\.\S+$/.test(e)) return msg("Entre une adresse e-mail valide.");
     if (st.mode === "rec") {
       busy(true, "Envoi…");
-      const r = await sbFetch("/auth/v1/recover", { method: "POST", body: JSON.stringify({ email: e }) });
+      const r = await sbFetch("/auth/v1/recover?redirect_to=" + encodeURIComponent(location.origin + location.pathname), { method: "POST", body: JSON.stringify({ email: e }) });
       busy(false, "Envoyer le lien");
       return r.ok ? msg("Lien envoyé. Regarde ta boîte mail (et les spams).", true) : msg(sbErr(r));
     }
@@ -11275,6 +11275,48 @@ fxFilApplyM();
       return r;
     };
   });
+})();
+</script><script type="text/x-monde">
+(function () {
+  var h = (location.hash || "").replace(/^#/, "");
+  if (!h || h.indexOf("type=recovery") === -1) return;
+  var p = new URLSearchParams(h);
+  var at = p.get("access_token"), rt = p.get("refresh_token");
+  var exp = parseInt(p.get("expires_in") || "3600", 10);
+  if (!at) return;
+  try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  try { if (typeof sbSetSess === "function") sbSetSess({ access_token: at, refresh_token: rt || "", expires_in: exp }); } catch (e) {}
+
+  var box = document.createElement("div");
+  box.id = "fx-rec-ov";
+  box.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit";
+  box.innerHTML =
+    '<div style="width:100%;max-width:380px;background:#fff;border-radius:18px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.22)">' +
+      '<div style="font-weight:800;font-size:19px;margin-bottom:6px;color:#0f172a">Nouveau mot de passe</div>' +
+      '<div style="font-size:14px;color:#475569;margin-bottom:14px">Choisis un nouveau mot de passe pour ton compte MON D.E.</div>' +
+      '<input id="fx-rec-p1" type="password" autocomplete="new-password" placeholder="6 caractères minimum" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:15px;margin-bottom:10px">' +
+      '<input id="fx-rec-p2" type="password" autocomplete="new-password" placeholder="Confirme le mot de passe" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #cbd5e1;border-radius:12px;font-size:15px;margin-bottom:8px">' +
+      '<div id="fx-rec-msg" role="alert" style="font-size:13px;min-height:18px;margin-bottom:10px;color:#dc2626"></div>' +
+      '<button id="fx-rec-go" type="button" style="width:100%;padding:12px;border:0;border-radius:12px;background:#0b9a8f;color:#fff;font-weight:700;font-size:15px;cursor:pointer">Enregistrer</button>' +
+    '</div>';
+  document.body.appendChild(box);
+
+  var msg = document.getElementById("fx-rec-msg"), btn = document.getElementById("fx-rec-go");
+  btn.onclick = async function () {
+    var p1 = document.getElementById("fx-rec-p1").value || "";
+    var p2 = document.getElementById("fx-rec-p2").value || "";
+    if (p1.length < 6) { msg.style.color = "#dc2626"; msg.textContent = "Mot de passe : 6 caractères minimum."; return; }
+    if (p1 !== p2) { msg.style.color = "#dc2626"; msg.textContent = "Les deux mots de passe ne sont pas identiques."; return; }
+    btn.disabled = true; btn.textContent = "Enregistrement…"; msg.textContent = "";
+    var r = await sbFetch("/auth/v1/user", { method: "PUT", body: JSON.stringify({ password: p1 }) }, at);
+    if (!r.ok) {
+      btn.disabled = false; btn.textContent = "Enregistrer";
+      msg.style.color = "#dc2626"; msg.textContent = typeof sbErr === "function" ? sbErr(r) : "Erreur lors de la mise à jour.";
+      return;
+    }
+    msg.style.color = "#0b9a8f"; msg.textContent = "Mot de passe mis à jour.";
+    setTimeout(function () { box.remove(); location.reload(); }, 900);
+  };
 })();
 </script>
 </body></html>
