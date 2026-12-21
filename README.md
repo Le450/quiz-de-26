@@ -1,4 +1,4 @@
-[README (1).md](https://github.com/user-attachments/files/34806938/README.1.md)
+[README.md](https://github.com/user-attachments/files/34806938/README.1.md)
 # MON D.E · Quiz de révision du Diplôme d'État infirmier
 
 Application de quiz gratuite pour réviser le Diplôme d'État infirmier (INFAS, Côte d'Ivoire), faite par des étudiants pour des étudiants.
@@ -30,4 +30,4 @@ Utilise le bouton de signalement sous la question. Les corrections sont détermi
 
 ## Projet
 
-Projet d'entraide, gratuit et sans but commercial.
+Projet d'entraide, crée par un ancien étudiant de l'institut.
