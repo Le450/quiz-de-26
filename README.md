@@ -39,6 +39,10 @@ Le contenu est téléchargé à la première ouverture, puis gardé sur ton tél
 
 Ouvre le site dans Chrome ou Safari, pas dans le navigateur de WhatsApp.
 
+## Contact
+
+Une question ou un problème de compte : écris à **mon-de.support@gmail.com**.
+
 ## Une erreur dans une question ?
 
 Utilise le bouton de signalement sous la question. Les corrections sont déterminées sans corrigé officiel : en cas de doute, vérifie avec ton cours.
