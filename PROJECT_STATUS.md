@@ -2,7 +2,7 @@
 
 > À mettre à jour à la fin de chaque session par l'assistant qui a travaillé (Claude ou Codex). Ne jamais déclarer « terminé » sans vérification dans le code ou test réel.
 
-- Dernière mise à jour : 2026-12-14
+- Dernière mise à jour : 2026-12-22
 - Mise à jour par : Claude
 - Branche : `main`
 - Dernier commit observé de `quiz-de-26` : `e9c00ac` (2026-12-08, PDF avec identité, partage à deux boutons). Dernier commit observé de `mon_de-apk` : `c41aafa`
@@ -146,3 +146,4 @@ Sujets et anciens D.E, RN 2025 et 2026, quiz personnalisé, examen chronométré
 | 2026-12-09 | Claude | Compléments pédiatrie. Supabase : contenu à distance, compte facultatif, progression en ligne. Version test séparée. Inscription, profil, filière et niveau, accès par filière, sections SFM, logo de test. Mémoire mise à jour |
 | 2026-12-10 | Claude | Version test : filtrage SFM complet, listes de matières ASI/ASO et TBM, liste de passage en production. Rapports mis à jour le 2026-12-13 |
 | 2026-12-14 | Claude | Réponses blanc alignées sur la révision. Fusion avec le fichier du propriétaire. Appli neuve : connexion obligatoire, profil, filière AS. Exercice personnalisé et base `exo_questions`. Nouvelle interface. Section réservée et Attention supprimées. Quoi de neuf vidé |
+| 2026-12-22 | Claude | Contenu des épreuves servi par Supabase (index.html allégé). Mot de passe oublié : `redirect_to` + écran « Nouveau mot de passe » avec œil. Œil sur tous les champs de mot de passe. Clic sur la photo du menu : ouvre Paramètres. Audit : `sw.js` ne met plus en cache les erreurs, `localStorage.clear` ciblé, filet d'erreurs global, contrastes, `fxGoTo` sans `new Function`. Ajout `keepalive.yml`. Testé avec un faux serveur Supabase, pas avec le vrai e-mail ni sur téléphone |
