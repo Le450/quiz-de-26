@@ -17,6 +17,7 @@ Application de quiz pour réviser le Diplôme d'État (INFAS, Côte d'Ivoire), f
 
 ## Compte
 
+- Le compte est obligatoire à la première ouverture : sans lui, tu ne peux pas avancer.
 - Crée ton compte avec ton e-mail et un mot de passe de 6 caractères minimum.
 - Choisis ton profil, ta filière (IDE, SFM, AS ou TBM) et ton niveau (L1, L2 ou L3).
 - Mot de passe oublié : un lien arrive par e-mail (regarde aussi les spams). Il te ramène dans l'appli pour choisir un nouveau mot de passe.
