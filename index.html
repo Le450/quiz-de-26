@@ -2814,6 +2814,7 @@ input[type=range]{accent-color:var(--ac)}
 .onb-niv button.on{border-color:var(--ac);background:var(--grad);color:#fff;box-shadow:0 8px 18px rgba(13,148,136,.25)}
 .onb-niv button small{display:block;font-size:11px;font-weight:600;opacity:.75}
 .onb-note{font-size:12.5px;color:var(--mut);text-align:center;margin-top:16px;line-height:1.45}
+.onb-vid{margin-top:14px;text-align:center}.onb-vid>button{background:none;border:0;color:var(--ac);font:inherit;font-weight:700;padding:8px;cursor:pointer;text-decoration:underline}.onb-vid video{display:block;width:100%;max-width:260px;max-height:62vh;margin:8px auto 0;border-radius:14px;background:#000}
 @keyframes onbIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .onb-sheet>*{animation:onbIn .35s ease both}
 </style></head><body><canvas id="confetti-canvas"></canvas><div id="hdr"></div><main id="a"><div class="fx-splash" role="status"><b>MON D.E</b><span>Chargement des questions…</span><i></i></div></main><div id="toast"></div>
@@ -10839,12 +10840,22 @@ fxFilApplyM();
         (up ? `<label class="onb-f"><span>Confirme le mot de passe</span><div class="onb-in"><input id="onb-pw2" type="password" autocomplete="new-password" placeholder="Répète ton mot de passe"><button type="button" class="onb-eye" aria-label="Afficher le mot de passe" onclick="onbEye('onb-pw2')">${eye}</button></div></label>` : "") +
         `<div id="onb-msg" class="onb-msg" role="alert"></div><button class="onb-btn" id="onb-go" onclick="onbAuthGo()">${rec ? "Envoyer le lien" : up ? "Créer mon compte" : "Se connecter"}</button>` +
         (st.mode === "in" ? `<button class="onb-link" onclick="onbAuth('rec')">Mot de passe oublié ?</button>` : "") +
-        `<p class="onb-note">Tes données servent seulement à sauvegarder ta progression.</p>`,
+        `<p class="onb-note">Tes données servent seulement à sauvegarder ta progression.</p>` +
+        (rec ? "" : `<div class="onb-vid"><button type="button" onclick="onbVid(this)" aria-expanded="false">▶ Comment créer mon compte ?</button></div>`),
     );
     const em = $("onb-em");
     if (em) em.addEventListener("keydown", (e) => e.key === "Enter" && onbAuthGo());
     ["onb-pw", "onb-pw2"].forEach((k) => $(k) && $(k).addEventListener("keydown", (e) => e.key === "Enter" && onbAuthGo()));
   }
+  window.onbVid = function (b) {
+    const box = b.parentNode, v = box.querySelector("video");
+    if (v) { v.pause(); v.remove(); b.setAttribute("aria-expanded", "false"); return; }
+    const el = document.createElement("video");
+    el.controls = true; el.playsInline = true; el.preload = "metadata"; el.src = "tuto-compte.mp4";
+    el.setAttribute("aria-label", "Tutoriel : créer ton compte");
+    box.appendChild(el); b.setAttribute("aria-expanded", "true");
+    try { gaTrack("tuto_compte"); } catch (e) {}
+  };
   window.onbAuth = auth;
   window.onbEye = (id) => window.pwEye(id);
   window.onbAuthGo = async function () {
