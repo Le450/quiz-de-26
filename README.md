@@ -41,7 +41,7 @@ Ouvre le site dans Chrome ou Safari, pas dans le navigateur de WhatsApp.
 
 ## Contact
 
-Une question ou un problème de compte : écris à **mon-de.support@gmail.com**.
+Une question ou un problème de compte : écris à **appmonde.support@gmail.com**.
 
 ## Une erreur dans une question ?
 
