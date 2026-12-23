@@ -3717,7 +3717,7 @@ function rev() {
 function end() {
   a.innerHTML =
     H(ttl) +
-    `<div class="card" style="text-align:center"><div>Ton score</div><div class="big">${s} / ${Qs.length}</div><p>Soit ${((s / Qs.length) * 20).toFixed(1)} / 20</p><button class="b" onclick="again()">Recommencer</button>${W.length ? `<button class="b" onclick="rev()">Revoir mes erreurs (${W.length})</button>` : ""}<button class="b g" onclick="menu()">Menu</button></div>`;
+    `<div class="card" style="text-align:center"><div>Ton score</div><div class="big">${s} / ${Qs.length}</div><p>Soit ${((s / Qs.length) * 20).toFixed(1).replace(".", ",")} / 20</p><button class="b" onclick="again()">Recommencer</button>${W.length ? `<button class="b" onclick="rev()">Revoir mes erreurs (${W.length})</button>` : ""}<button class="b g" onclick="menu()">Menu</button></div>`;
 }
 /* ---- Ma progression : enregistrée sur l'appareil (localStorage), sans toucher au moteur ---- */
 const PK = "monde_progress_v1";
@@ -3839,7 +3839,7 @@ function pgCard(armed) {
     (n
       ? `<div>${n} / ${all.length} sujets terminés</div><div class="bar"><i style="width:${(n / all.length) * 100}%"></i></div><div>Moyenne de tes meilleurs scores : <b>${pgF(moy)} / 20</b></div>`
       : `<div>Aucun sujet terminé pour l'instant. Va jusqu'au score d'un sujet pour le voir ici.</div>`) +
-    `<div class="sub" style="margin:8px 0 0">Enregistré sur cet appareil uniquement.</div>` +
+    `<div class="sub" style="margin:8px 0 0">${typeof sbSess === "function" && sbSess() ? "Enregistré sur ce téléphone et sur ton compte." : "Enregistré sur cet appareil uniquement."}</div>` +
     (n
       ? `<p style="margin-bottom:0"><button class="b g" id="pgr">${armed ? "Confirmer : tout effacer" : "Effacer ma progression"}</button></p>`
       : "") +
@@ -6288,7 +6288,7 @@ function fxSettings() {
       "fxSetMix",
     )}</div>` +
     `<div class="sec">Mes données</div><button class="tile row" style="width:100%" onclick="fxBackup()"><span class="e">${fxIc('<path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/>')}</span><span><b>Sauvegarde et restauration</b><small>Exporter ou récupérer ta progression</small></span></button>` +
-    `<button class="tile row" style="width:100%;margin-top:8px" onclick="sbAccount()"><span class="e">${fxIc('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>')}</span><span><b>Compte en ligne</b><small>Facultatif : retrouver ta progression ailleurs</small></span></button>` +
+    `<button class="tile row" style="width:100%;margin-top:8px" onclick="sbAccount()"><span class="e">${fxIc('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>')}</span><span><b>Compte en ligne</b><small>${sbSess() ? "Connecté : " + fxEsc(sbSess().email || "") : "Retrouver ta progression sur un autre téléphone"}</small></span></button>` +
     `<div class="sec">Application</div>` +
     (st
       ? `<div class="card"><b>Application installée</b><div class="sub" style="margin:4px 0 0">MON D.E est sur ton écran d'accueil.</div></div>`
@@ -6846,8 +6846,8 @@ function sbAccount() {
   a.innerHTML = s
     ? `<div class="hero"><div class="tag">Compte</div><h1>Mon compte</h1><div>Connecté : <b>${fxEsc(s.email || "")}</b></div></div>` +
       `<div class="card"><b>Progression en ligne</b><div class="sub" style="margin:4px 0 10px">Envoie ta progression sur ton compte, puis récupère-la sur un autre téléphone.</div><button class="b" onclick="sbUp()">Envoyer ma progression</button> <button class="b g" id="sb-dn" onclick="sbDown()">Récupérer ma progression</button></div>` +
-      `<div id="sb-msg" class="sub" role="status"></div><p><button class="b g" onclick="sbOut()">Se déconnecter</button> <button class="b g" onclick="menu()">← Retour</button></p>`
-    : `<div class="hero"><div class="tag">Compte</div><h1>Compte facultatif</h1><div>Sans compte, l'app marche comme avant, avec ta progression sur ce téléphone. Avec un compte, tu peux la retrouver sur un autre téléphone.</div></div>` +
+      `<div id="sb-msg" class="sub" role="status"></div><p><button class="b g" onclick="nvLogout()">Se déconnecter</button> <button class="b g" onclick="menu()">← Retour</button></p>`
+    : `<div class="hero"><div class="tag">Compte</div><h1>Connecte-toi</h1><div>Avec ton compte, tu retrouves ta progression sur un autre téléphone.</div></div>` +
       `<div class="card"><input id="sb-em" type="email" autocomplete="email" placeholder="Ton e-mail" style="width:100%;margin-bottom:8px"><div class="pw-w" style="margin-bottom:10px"><input id="sb-pw" type="password" autocomplete="current-password" placeholder="Mot de passe (6 caractères minimum)" style="width:100%"><button type="button" class="pw-eye" aria-label="Afficher le mot de passe" onclick="pwEye('sb-pw')">${window.PW_CLOSED}</button></div><button class="b" onclick="sbIn()">Se connecter</button> <button class="b g" onclick="sbUpAcc()">Créer un compte</button></div>` +
       `<div id="sb-msg" class="sub" role="status"></div><p><button class="b g" onclick="menu()">← Retour</button></p>`;
   window.scrollTo(0, 0);
@@ -8734,20 +8734,21 @@ function exoSetup() {
   a.classList.remove("fx-h2");
   const L = exoMats();
   if (!L.includes(exoSub)) exoSub = L[0] || "";
-  const nMax = exoSub ? exoPool(exoSub).length : 0;
+  const nAll = exoSub ? exoCount(exoSub) : 0, nMax = Math.min(60, nAll);
+  exoN = Math.max(Math.min(5, nMax), Math.min(exoN, nMax));
   a.innerHTML =
-    `<div class="hero"><div class="tag">🎯 Sujets d'entraînement</div><h1>Exercice personnalisé</h1><div>Les questions sont tirées au hasard dans la base. Correction après chaque question.</div></div>` +
+    `<div class="hero"><div class="tag">🎯 Sujets d'entraînement</div><h1>Compose ton sujet</h1><div>Les questions sont tirées au hasard dans la matière choisie. Une étude de cas sort toujours en entier.</div></div>` +
     (L.length
-      ? `<div class="sec">Matière</div><div class="grid">${L.map((m) => `<button class="tile ${exoSub === m ? "on" : ""}" onclick="exoSub='${m}';exoSetup()"><span class="e">${em(m)}</span><b>${m}</b><small>${exoPool(m).length} questions disponibles</small></button>`).join("")}</div>` +
-        `<div class="sec" style="margin-top:14px">Nombre de questions</div><div class="grid">${[5, 10, 20, 30, 50].filter((n) => n < nMax).concat([nMax]).map((n) => `<button class="tile ${Math.min(exoN, nMax) === n ? "on" : ""}" onclick="exoN=${n};exoSetup()"><b>${n === nMax ? "Tout (" + n + ")" : n}</b></button>`).join("")}</div>` +
-        `<div class="sec" style="margin-top:14px">Durée : <span id="exo-lbl">${exoLbl(exoMin)}</span></div><input type="range" min="0" max="90" step="5" value="${exoMin}" style="width:100%" oninput="exoMin=+this.value;document.getElementById('exo-lbl').textContent=exoLbl(exoMin)"><div class="sub" style="display:flex;justify-content:space-between"><span>Aucun</span><span>1 h 30</span></div>` +
+      ? `<div class="sec">Matière</div><div class="grid">${L.map((m) => `<button class="tile ${exoSub === m ? "on" : ""}" onclick="exoSub='${m}';exoSetup()"><span class="e">${em(m)}</span><b>${m}</b><small>${exoCount(m)} questions disponibles</small></button>`).join("")}</div>` +
+        `<div class="sec" style="margin-top:14px">Nombre : <span id="exo-nb">${exoN} questions</span></div><input type="range" aria-label="Nombre de questions" min="${Math.min(5, nMax)}" max="${nMax}" step="${nMax % 5 ? 1 : 5}" value="${exoN}" style="width:100%" oninput="exoN=+this.value;document.getElementById('exo-nb').textContent=exoN+' questions'"><div class="sub" style="display:flex;justify-content:space-between"><span>${Math.min(5, nMax)}</span><span>${nMax}</span></div>` +
+        `<div class="sec" style="margin-top:14px">Durée : <span id="exo-lbl">${exoLbl(exoMin)}</span></div><input type="range" min="0" max="90" step="5" aria-label="Durée" value="${exoMin}" style="width:100%" oninput="exoMin=+this.value;document.getElementById('exo-lbl').textContent=exoLbl(exoMin)"><div class="sub" style="display:flex;justify-content:space-between"><span>Aucun</span><span>1 h 30</span></div>` +
         `<p><button class="b" onclick="exoStart()">Commencer</button></p>`
       : `<div class="sub">Contenu en préparation.</div>`) +
     `<p><button class="b g" onclick="menu()">← Retour</button></p>`;
   window.scrollTo(0, 0);
 }
 function exoStart() {
-  const p = fxShuf(exoPool(exoSub)).slice(0, Math.max(1, Math.min(exoN, exoPool(exoSub).length)));
+  const p = exoDraw(exoSub, Math.max(1, exoN));
   if (!p.length) return;
   if (exoTimer) { clearInterval(exoTimer); exoTimer = null; }
   fxPlay(p, "Exercice · " + exoSub, exoStart, true);
@@ -9807,7 +9808,7 @@ end = function () {
   b.onclick = fxpEnd;
   last ? c.insertBefore(b, last) : c.appendChild(b);
 };
-</script><aside id="install-offer" role="dialog" aria-label="Installer MON D.E" hidden><div class="io-top"><img src="./icon-192.png" alt=""><div><strong>Installer MON D.E</strong><div>Ajoutez l’application à votre écran d’accueil.</div></div></div><p id="install-help">Accédez à vos sujets plus rapidement, même hors connexion.</p><div class="io-actions"><button id="install-now" type="button">Installer</button><button id="install-later" type="button">Plus tard</button></div></aside><script type="text/x-monde">
+</script><aside id="install-offer" role="dialog" aria-label="Installer MON D.E" hidden><div class="io-top"><img src="./icon-192.png" alt=""><div><strong>Installer MON D.E</strong><div>Ajoute l’application à ton écran d’accueil.</div></div></div><p id="install-help">Retrouve tes sujets plus vite, même hors connexion.</p><div class="io-actions"><button id="install-now" type="button">Installer</button><button id="install-later" type="button">Plus tard</button></div></aside><script type="text/x-monde">
 (() => {
   const box = document.getElementById("install-offer"),
     btn = document.getElementById("install-now"),
@@ -9832,10 +9833,10 @@ end = function () {
       } catch (e) {}
     };
   window.fxIsStandalone = standalone;
-  const TXT = "Accédez à vos sujets plus rapidement, même hors connexion.",
+  const TXT = "Retrouve tes sujets plus vite, même hors connexion.",
     HOW = ios
-      ? "Dans Safari, touchez Partager puis « Sur l’écran d’accueil »."
-      : "Ouvrez le menu de votre navigateur, puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».";
+      ? "Dans Safari, touche Partager puis « Sur l’écran d’accueil »."
+      : "Ouvre le menu de ton navigateur, puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ».";
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     evt = e;
@@ -10322,6 +10323,7 @@ fxFilApplyM();
   const ESS = ["menu", "fxShareApp", "fxDrawer", "fxNews", "fxTutoStart", "fxSettings", "fxGoTo", "fxOvClose"];
   const L1OK = ["draftResume", "fxSession", "ent", "fxPlan", "fxStatsPage", "fxFlash", "fxFind", "uxBadges", "uxMarks"];
   const okFn = (n) => ESS.includes(n) || (fxL1() ? L1OK.includes(n) : fxFilOff() ? false : fxFilPartial() ? FIL_SFM_OK.includes(n) : true);
+  window.fxOkFn = okFn;
   const fname = (o) => { const m = /fxGoTo\('(\w+)\(/.exec(o) || /^\s*(\w+)\(/.exec(o); return m ? m[1] : null; };
   let busy = false;
   function clean() {
@@ -10364,7 +10366,7 @@ fxFilApplyM();
   window.GM_MODE = "student";
   const MODE = window.GM_MODE;
   const FORM_URL = "https://forms.gle/LT9oWjnzhEuEWGpBA";
-  const GOAL = 20, WIN = 48 * 36e5;
+  const goal = () => { try { return fxQuota().q; } catch (e) { return 20; } }, WIN = 48 * 36e5;
   const LV = [
     ["Débutant", 0, "#8A94A6", "Aucun avantage : tu démarres."],
     ["Appliqué", 500, "#1ECAC8", "Cadre turquoise autour de ton avatar."],
@@ -10478,10 +10480,10 @@ fxFilApplyM();
     for (let i = 0; i < 7; i++) { const y = uxYmd(d); q += g.d[y] || 0; k += g.dk[y] || 0; if (g.d[y]) j++; if (g.ss[y]) ss++; d.setDate(d.getDate() - 1); }
     return { q, k, j, ss };
   }
-  const ring = (v, c) => { const r = 24, C = 2 * Math.PI * r, f = Math.min(1, v / GOAL); return `<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="rgba(128,128,128,.25)" stroke-width="7"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">${Math.min(v, 99)}</text></svg>`; };
+  const ring = (v, c) => { const r = 24, C = 2 * Math.PI * r, f = Math.min(1, v / 100); return `<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="rgba(128,128,128,.25)" stroke-width="7"/><circle cx="32" cy="32" r="${r}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${v}%</text></svg>`; };
   function homeCard() {
-    const g = S(), li = lvOf(g.p), l = LV[li], nx = LV[li + 1], tdy = g.d[today()] || 0;
-    return `<div class="card gm-home" role="button" tabindex="0" aria-label="Voir mes récompenses"><div class="gm-r">${ring(tdy, l[2])}<div class="gm-t"><b>${fxEsc(fxName() || "")} · <span style="color:${l[2]}">${l[0]}</span></b><div class="sub">${tdy >= GOAL ? "Objectif du jour atteint" : tdy + " / " + GOAL + " questions aujourd'hui"}</div><div class="sub">${g.p} pts${nx ? " · encore " + (nx[1] - g.p) + " pour " + nx[0] : ""}</div></div></div></div>`;
+    const g = S(), li = lvOf(g.p), l = LV[li], nx = LV[li + 1], pc = nx ? Math.max(0, Math.min(100, Math.round(((g.p - l[1]) / (nx[1] - l[1])) * 100))) : 100;
+    return `<div class="card gm-home" role="button" tabindex="0" aria-label="Voir mes récompenses"><div class="gm-r">${ring(pc, l[2])}<div class="gm-t"><b>${fxEsc(fxName() || "")} · <span style="color:${l[2]}">${l[0]}</span></b><div class="sub">${g.p} pts${nx ? " · encore " + (nx[1] - g.p) + " pour " + nx[0] : ""}</div></div></div></div>`;
   }
   function badgesPage() {
     const g = S(), li = lvOf(g.p), l = LV[li], nx = LV[li + 1], b = bil();
@@ -10489,7 +10491,7 @@ fxFilApplyM();
     a.innerHTML =
       `<div class="hero"><div class="tag">Mes récompenses</div><h1>${l[0]} · ${g.p} pts</h1></div>` +
       `<div class="card"><b>Niveau ${l[0]}</b><div class="sub" style="margin:4px 0">${nx ? "Encore " + (nx[1] - g.p) + " pts pour " + nx[0] : "Niveau maximum atteint"}</div><div class="bar"><i style="width:${pct}%;background:${l[2]}"></i></div><div class="sub" style="margin-top:6px">${l[3]}</div></div>` +
-      `<div class="card"><b>Objectif du jour</b><div class="sub" style="margin:4px 0">${g.d[today()] || 0} / ${GOAL} questions</div><div class="bar"><i style="width:${Math.min(100, ((g.d[today()] || 0) / GOAL) * 100)}%"></i></div><div class="sub" style="margin-top:6px">Série actuelle : ${stk()} jour${stk() > 1 ? "s" : ""}</div></div>` +
+      `<div class="card"><b>Objectif du jour</b><div class="sub" style="margin:4px 0">${fxDaily[fxToday()] || 0} / ${goal()} questions</div><div class="bar"><i style="width:${Math.min(100, ((fxDaily[fxToday()] || 0) / goal()) * 100)}%"></i></div><div class="sub" style="margin-top:6px">Série actuelle : ${stk()} jour${stk() > 1 ? "s" : ""}</div></div>` +
       `<div class="card"><b>Bilan des 7 derniers jours</b><div class="sub" style="margin:4px 0">${b.q} question${b.q > 1 ? "s" : ""} · ${b.q ? Math.round((b.k / b.q) * 100) : 0} % de réussite</div><div class="sub">${b.j} jour${b.j > 1 ? "s" : ""} actif${b.j > 1 ? "s" : ""} sur 7 · ${b.ss} séance${b.ss > 1 ? "s" : ""} du jour</div></div>` +
       `<div class="sub" style="margin:10px 0">${g.bd.length} / ${BD.length} badges · points : 1 par réponse, 2 par bonne réponse, 20 par séance du jour, 50 par badge. Ta progression est propre à ton niveau (${fxFilNow()} · ${fxNivNow()}).</div>` +
       FAM.map((f) => `<div class="sec">${f[1]}</div><div class="badge-grid">` + BD.filter((x) => x[0] === f[0]).map((x) => `<div class="badge-item${g.bd.includes(x[1]) ? " unlocked" : ""}"><span class="badge-icon">${f[2]}</span><div class="badge-name">${x[2]}</div><div class="badge-desc">${x[3]}</div></div>`).join("") + `</div>`).join("") +
@@ -10622,6 +10624,7 @@ fxFilApplyM();
       return (c.rows || []).some((r) => r.fil === fil() && r.niv === lvl() && (!r.until || r.until >= today()));
     } catch (e) { return false; }
   }
+  window.pgInfo = () => ({ ok: pgReal(), ic: OPEN ? "🕓" : "🔒" });
   let pgLast = null;
   const pgOk = () => (OPEN && lvl() === "L3") || pgReal();
   async function pgRefresh(force) {
@@ -10683,7 +10686,7 @@ fxFilApplyM();
   const exoAdd = (n) => uxLS.set("monde_exo_day_v1", { d: today(), n: exoUsed() + n });
 
   /* écran de paiement */
-  const LIST = ["Tous les anciens D.E", "Révision nationale et mélange national", "Tous les cas cliniques", "Toutes les fiches de cours", "Examen chronométré", "Exercice sur mesure illimité", "Télécharger en PDF", "Fiches formules"];
+  const LIST = ["Tous les anciens D.E", "Révision nationale et mélange national", "Tous les cas cliniques", "Toutes les fiches de cours", "Examen chronométré", "Sujets d'entraînement illimités", "Télécharger en PDF", "Fiches formules"];
   function waLink(op) {
     if (!/^\d{8,15}$/.test(PAY.wa)) return "";
     const s = sbSess(), p = (typeof fxProf !== "undefined" && fxProf) || {};
@@ -10809,7 +10812,7 @@ fxFilApplyM();
     if (pgOk()) return _es.apply(this, arguments);
     const left = Math.max(0, FREE_Q - exoUsed());
     if (left <= 0) return window.pgPaywall("", `Tu as fait tes ${FREE_Q} questions gratuites d'aujourd'hui. Reviens demain ou débloque l'accès complet.`);
-    const n = Math.max(1, Math.min(exoN, exoPool(exoSub).length, left));
+    const n = Math.max(1, Math.min(exoN, exoCount(exoSub), left));
     exoN = n;
     exoAdd(n);
     return _es.apply(this, arguments);
@@ -10819,8 +10822,8 @@ fxFilApplyM();
     const r = _se.apply(this, arguments);
     if (!pgReal()) {
       const h = a.querySelector(".hero"), left = Math.max(0, FREE_Q - exoUsed());
-      if (h && OPEN) h.insertAdjacentHTML("afterend", `<div class="card" style="margin-bottom:12px">🕓 Version test : exercice illimité pour le moment. Plus tard, ${FREE_Q} questions gratuites par jour.</div>`);
-      else if (h) h.insertAdjacentHTML("afterend", `<div class="card" style="margin-bottom:12px">🔓 Gratuit : ${left} / ${FREE_Q} questions aujourd'hui.<br><button class="b" style="margin-top:8px" onclick="pgPaywall('L\\'exercice illimité')">Illimité · ${PAY.price}</button></div>`);
+      if (h && OPEN) h.insertAdjacentHTML("afterend", `<div class="card" style="margin-bottom:12px">🕓 Version test : sujets illimités pour le moment. Plus tard, ${FREE_Q} questions gratuites par jour.</div>`);
+      else if (h) h.insertAdjacentHTML("afterend", `<div class="card" style="margin-bottom:12px">🔓 Gratuit : ${left} / ${FREE_Q} questions aujourd'hui.<br><button class="b" style="margin-top:8px" onclick="pgPaywall('Les sujets d\\'entraînement illimités')">Illimité · ${PAY.price}</button></div>`);
     }
     return r;
   };
@@ -11461,5 +11464,310 @@ fxFilApplyM();
 (function(){var n=0,t=0;function w(){var x=Date.now();if(n>=3||x-t<10000)return;n++;t=x;try{if(typeof uxToast==="function")uxToast("Un problème est survenu. Si l'écran ne répond plus, recharge la page.")}catch(e){}}
 addEventListener("error",function(e){if(!e||!e.message||/^Script error|ResizeObserver/.test(e.message))return;w()});
 addEventListener("unhandledrejection",function(e){var r=e&&e.reason,m=String((r&&r.message)||r||"");if(/Failed to fetch|NetworkError|Load failed|AbortError/i.test(m))return;w()});})();
+</script>
+<style id="nv-css">
+/* ===== Ergonomie 23/12 : barre du bas, déconnexion, bouton principal fixe ===== */
+:root{--nv-pill:rgba(15,118,110,.12);--nv-red:#c62828}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--nv-pill:rgba(45,212,191,.14);--nv-red:#ff8a80}}
+:root[data-theme="dark"]{--nv-pill:rgba(45,212,191,.14);--nv-red:#ff8a80}
+#nv{position:fixed;left:0;right:0;bottom:0;z-index:900;height:calc(72px + env(safe-area-inset-bottom,0px));display:none;justify-content:center;padding:0 4px env(safe-area-inset-bottom,0px);box-sizing:border-box;background:var(--card);border-top:1px solid var(--bd)}
+body.nv-bar #nv{display:flex}
+#nv button{flex:1 1 0;min-width:0;max-width:120px;height:100%;padding:0;margin:0;border:0;background:none;color:var(--mut);font:inherit;font-size:12px;line-height:1.2;font-weight:650;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#nv button.on{color:var(--ac)}
+#nv button:focus-visible{outline:2px solid var(--ac);outline-offset:-4px;border-radius:14px}
+#nv .nv-c{justify-content:flex-end;padding-bottom:10px;color:var(--fg)}
+#nv .nv-c i{width:56px;height:56px;box-sizing:border-box;border-radius:50%;margin-top:-28px;display:flex;align-items:center;justify-content:center;color:#fff;background:#0f766e;border:4px solid var(--bg);transition:transform .12s}
+#nv .nv-c:active i{transform:scale(.94)}
+body.nv-bar main#a{padding-bottom:112px}
+/* bouton principal fixe */
+body.nv-quiz .fx-act,#a .nv-cta{position:fixed;left:0;right:0;bottom:0;z-index:890;margin:0 auto!important;box-sizing:border-box;width:100%;max-width:640px;padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--bd)}
+body.nv-quiz main#a,body.nv-setup main#a{padding-bottom:122px}
+#a .nv-cta .b{width:100%;min-height:52px;margin:0}
+/* l'offre d'installation ne recouvre jamais un quiz */
+body:not(.nv-home):not(.nv-inst) #install-offer{display:none!important}
+body.nv-bar #install-offer{bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+/* accueil plus court : ces raccourcis sont dans la barre */
+body.nv-bar #a .fx-course-home,body.nv-bar #a .fx-more{display:none!important}
+#a.fx-h2.nv-ord{display:flex;flex-direction:column}
+#a.fx-h2.nv-ord>*{flex:none}
+.nv-draft{border:1.5px solid var(--ac)!important}
+/* pages Réviser, Examens, Progrès */
+.nv-l{display:grid;gap:10px;margin:14px 0}
+.nv-l .tile.row{width:100%;margin:0;text-align:left}
+.nv-l .tile.row>span:nth-child(2){flex:1;min-width:0}
+.nv-l .nv-f{opacity:.5;font-size:20px}
+.nv-l small{display:block}
+/* compte et déconnexion */
+.nv-ac .nv-top{display:flex;gap:14px;align-items:center}
+.nv-ac .nv-top>div:last-child{min-width:0}
+.nv-ac .nv-top b{font-size:19px;display:block}
+.nv-ac small{display:block;color:var(--mut);overflow-wrap:anywhere}
+.nv-tag{display:inline-block;margin-top:7px;padding:3px 11px;border-radius:12px;background:var(--nv-pill);color:var(--ac);font-size:13px;font-weight:700}
+.nv-bt{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.nv-bt button{flex:1 1 auto;min-height:48px;padding:0 12px;border-radius:14px;border:1px solid var(--bd);background:none;color:inherit;font:inherit;font-size:15px;font-weight:700;display:flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap;cursor:pointer}
+.nv-bt .nv-o{border-color:var(--nv-red);color:var(--nv-red)}
+.nv-out{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin:0;border:0;border-radius:27px;background:#c62828;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+.nv-out:disabled{opacity:.7}
+.nv-out:focus-visible,.nv-bt button:focus-visible,.nv-x:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.nv-who{text-align:center;margin:10px 0 18px;overflow-wrap:anywhere}
+#fx-dr .nv-d,#fx-dr .nv-d svg{color:var(--nv-red)}
+.nv-sheet{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.nv-sheet>div{width:100%;max-width:520px;box-sizing:border-box;padding:26px 22px calc(24px + env(safe-area-inset-bottom,0px));border-radius:28px 28px 0 0;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-bottom:0}
+.nv-sheet h2{margin:0 0 8px;font-size:22px}.nv-sheet p{margin:0 0 18px;line-height:1.5}
+.nv-x{width:100%;min-height:52px;margin-top:10px;border-radius:26px;border:1px solid var(--bd);background:none;color:inherit;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+@media (min-width:600px){.nv-sheet{align-items:center}.nv-sheet>div{border-radius:28px;border-bottom:1px solid var(--bd)}}
+#a .fx-today{container-type:inline-size}
+@container (max-width:335px){.fx-hero{flex-wrap:wrap}.fx-hero .fx-ht{flex:1 1 0;min-width:0}.fx-hero .fx-go{flex:1 1 100%;margin:0}}
+@media (max-width:339px){#nv button{font-size:10.5px}}
+@media (prefers-reduced-motion:reduce){#nv .nv-c i{transition:none}}
+</style>
+<script type="text/x-monde">/* ===== Ergonomie 23/12 : barre du bas, onglets, déconnexion, sujets d'entraînement ===== */
+(function () {
+  const I = {
+    home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+    book: '<path d="M2 4h7a3 3 0 0 1 3 3v13a3 3 0 0 0-3-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v13a3 3 0 0 1 3-2h7z"/>',
+    exam: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/>',
+    up: '<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/>',
+    play: '<polygon points="8 4 20 12 8 20" fill="currentColor"/>',
+    err: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    set: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
+    cas: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+    clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',
+    pdf: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v6m-3-3 3 3 3-3"/>',
+    out: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+  };
+  const B = document.body, ic = (p) => fxIc(p), off = () => { try { return !fxL1() && fxFilOff(); } catch (e) { return false; } };
+  const sess = () => { try { return sbSess(); } catch (e) { return null; } };
+  const mail = () => { const s = sess(); return (s && s.email) || ""; };
+
+  /* ---------- pages des onglets ---------- */
+  const PAID = ["oy", "rn", "mnHome", "examSetup", "fxPdf", "uxCards"];
+  const page = (t, sub, list) => {
+    a.classList.remove("fx-h2");
+    const L = list.filter((x) => typeof window[x[0]] === "function" && window.fxOkFn(x[0]));
+    a.innerHTML = `<h1>${t}</h1><div class="sub">${sub}</div><div class="nv-l">` + L.map((x) => {
+      const k = PAID.includes(x[0]) && window.pgInfo && !pgInfo().ok ? ` <span class="pg-k">${pgInfo().ic}</span>` : "";
+      return `<button class="tile row" onclick="${x[0]}(${x[4] || ""})"><span class="e">${x[3]}</span><span><b>${x[1]}${k}</b><small>${x[2]}</small></span><span class="nv-f" aria-hidden="true">›</span></button>`;
+    }).join("") + `</div>`;
+    window.scrollTo(0, 0);
+  };
+  window.nvRev = () => {
+    const n = Object.keys(fxErr).filter((u) => fxIdx().by[u]).length;
+    page("Réviser", "Choisis comment t'entraîner.", [
+      ["fxFlash", "Mes erreurs", n ? `${n} question${n > 1 ? "s" : ""} à revoir, par séries de 5` : "Aucune erreur à revoir pour le moment", ic(I.err)],
+      ["qz", "Quiz personnalisé", "Questions tirées au hasard dans une matière", SVG_ICONS.dice],
+      ["fxCases", "Cas cliniques", "Par matière", ic(I.cas)],
+      ["revisionHub", "Fiches de cours", "Lire avant de s'entraîner", SVG_ICONS.book],
+      ["uxCards", "Fiches formules", "L'essentiel à retenir", SVG_ICONS.cards, "0"],
+      ["fxPlan", "Plan de révision", "Tes séances jour après jour", SVG_ICONS.cal],
+      ["fxFind", "Chercher une question", "Par mot", SVG_ICONS.search],
+    ]);
+  };
+  window.nvExa = () => page("Examens", "Les sujets et les épreuves en conditions réelles.", [
+    ["oy", "Anciens D.E", "Par année et par antenne", SVG_ICONS.book],
+    ["ent", "Sujets d'entraînement", window.pgInfo && !pgInfo().ok && pgInfo().ic === "🔒" ? "20 questions gratuites par jour" : "Compose ton sujet : matière, 5 à 60 questions, chrono", ic(I.set)],
+    ["rn", "Révision nationale", "Journée par journée", SVG_ICONS.note],
+    ["mnHome", "Mélange national", "Avec classement", SVG_ICONS.dice],
+    ["examSetup", "Examen chronométré", "Corrigé à la fin", ic(I.clock)],
+    ["fxPdf", "Télécharger en PDF", "Pour réviser sur papier", ic(I.pdf)],
+  ]);
+  window.nvPro = () => page("Progrès", "Ce que tu as fait et ce qu'il te reste.", [
+    ["fxStatsPage", "Statistiques", "Réussite par matière", SVG_ICONS.chart],
+    ["uxBadges", "Badges et récompenses", "Tes points et ton niveau", SVG_ICONS.badge],
+    ["uxMarks", "Questions marquées", "Celles que tu as gardées avec l'étoile", SVG_ICONS.star],
+  ]);
+  ["nvRev", "nvExa", "nvPro"].forEach((n) => { FX_PAGES.push(n); FX_NOARG.push(n); fxWrap(n, "p"); });
+
+  /* ---------- sujets d'entraînement : tirage sur le téléphone, un cas clinique sort toujours en entier ---------- */
+  const units = (m) => {
+    const L = [], seen = new Set(), ctx = new Set();
+    const push = (q) => [q[0], q[1], q[2], q[3], q[4] === undefined ? null : q[4], !!q[5]];
+    const add = (Q) => {
+      const here = new Map();
+      Q.forEach((q) => {
+        const c = q[4] || null, id = fxId(q), g = c && here.get(c);
+        if (g) { if (!g.ids.includes(id)) { g.ids.push(id); g.q.push(push(q)); } return; }
+        if (c ? ctx.has(c) : seen.has(id)) return;
+        const u = { ids: [id], q: [push(q)] };
+        if (c) { ctx.add(c); here.set(c, u); } else seen.add(id);
+        L.push(u);
+      });
+    };
+    const K = fxL1() ? (COMPOS[m] || []).map((x) => x[1]) : Object.keys(EXO_MAT).filter((k) => EXO_MAT[k] === m && fxFilKeyOK(k));
+    K.forEach((k) => D[k] && add(D[k].Q));
+    add(EXO_REM.filter((x) => x.matiere === m).map((x) => x.q));
+    /* une question déjà présente dans un cas n'est pas proposée seule */
+    const inCase = new Set(L.filter((u) => u.q[0][4]).flatMap((u) => u.ids));
+    return L.filter((u) => u.q[0][4] || !inCase.has(u.ids[0]));
+  };
+  window.exoCount = (m) => units(m).reduce((n, u) => n + u.q.length, 0);
+  window.exoDraw = (m, n) => {
+    const out = [], used = new Set();
+    let c = 0;
+    for (const u of fxShuf(units(m))) {
+      if (c >= n) break;
+      if (c + u.q.length > n || u.ids.some((x) => used.has(x))) continue;
+      u.ids.forEach((x) => used.add(x));
+      out.push(...u.q);
+      c += u.q.length;
+    }
+    return out;
+  };
+  /* copie des nouvelles questions sur le téléphone dès l'ouverture, pour le hors ligne */
+  setTimeout(() => { try { if (sess() && navigator.onLine !== false) exoRefresh(); } catch (e) {} }, 5000);
+
+  /* ---------- barre ---------- */
+  const nv = document.createElement("nav");
+  nv.id = "nv";
+  nv.setAttribute("aria-label", "Navigation principale");
+  B.appendChild(nv);
+  const TAB = {
+    r: ["nvRev", "qz", "fxCases", "revisionHub", "uxCards", "fxPlan", "fxFind", "pediatrie", "pediatrieFiche", "revisionChapitre"],
+    e: ["nvExa", "oy", "oa", "om", "attHome", "rn", "rnj", "rn26j", "mnHome", "examSetup", "fxSujets", "subj", "fxPdf"],
+    p: ["nvPro", "fxStatsPage", "uxBadges", "uxMarks"],
+    h: ["menu"],
+  };
+  let drawn = "";
+  function draw() {
+    const l1 = fxL1(), key = l1 ? "l1" : "l3";
+    if (drawn === key) return;
+    drawn = key;
+    const t = (id, f, p, n) => `<button type="button" data-t="${id}" onclick="${f}()"><i style="display:flex">${ic(p)}</i><span>${n}</span></button>`;
+    nv.innerHTML = t("h", "menu", I.home, "Accueil") + t("r", "nvRev", I.book, "Réviser") +
+      `<button type="button" class="nv-c" onclick="fxSession()" aria-label="Commencer la séance du jour"><i>${ic(I.play)}</i><span>Séance</span></button>` +
+      (l1 ? t("e", "ent", I.set, "Sujets") : t("e", "nvExa", I.exam, "Examens")) + t("p", "nvPro", I.up, "Progrès");
+  }
+  const cls = (n, v) => { if (B.classList.contains(n) !== v) B.classList.toggle(n, v); };
+  let typing = false;
+  function tick() {
+    const q = (x) => a.querySelector(x), home = !!q(".fx-hello"), top = fxStack[fxPos] ? fxStack[fxPos].n : "menu";
+    const quiz = !!q("#f") || (typeof examActive !== "undefined" && !!examActive);
+    a.querySelectorAll('button[onclick="exoStart()"],button[onclick="examStart()"]').forEach((b) => { let p = b.parentElement; if (!p || p.classList.contains("nv-cta")) return; if (p.children.length > 1) { const n = document.createElement("p"); p.before(n); n.append(b); p = n; } if (p.tagName === "P") p.classList.add("nv-cta"); });
+    const setup = !quiz && !!q(".nv-cta");
+    const busy = !!document.querySelector("#onb,#fx-wiz,#fx-tuto,#pw-rec") || !fxProf;
+    cls("nv-home", home && !busy);
+    if (!q(".nv-ac")) cls("nv-inst", false);
+    cls("nv-quiz", quiz && !!q(".fx-act"));
+    cls("nv-setup", setup);
+    const bar = !quiz && !setup && !busy && !typing && !off();
+    cls("nv-bar", bar);
+    if (bar) {
+      draw();
+      const on = Object.keys(TAB).find((k) => TAB[k].includes(top)) || "";
+      nv.querySelectorAll("button[data-t]").forEach((b) => { const v = b.dataset.t === on; if (b.classList.contains("on") !== v) { b.classList.toggle("on", v); if (v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); } });
+    }
+    /* accueil : reprise en premier, puis la séance du jour */
+    const ord = home && !!q(".fx-today") && !off();
+    if (a.classList.contains("nv-ord") !== ord) a.classList.toggle("nv-ord", ord);
+    if (ord) [...a.children].forEach((e) => {
+      let o = 4;
+      if (e.matches(".fx-hello")) o = 0;
+      else if (/^Composition en cours/.test(e.textContent) || e.matches(".nv-draft")) {
+        o = 1;
+        if (!e.matches(".nv-draft")) { e.classList.add("nv-draft"); const b = e.querySelector("b"); if (b) b.textContent = "Reprends où tu t'es arrêté · " + b.textContent.replace(/^Composition en cours · /, ""); }
+      } else if (e.matches(".fx-today")) o = 2;
+      else if (e.matches(".pg-home")) o = 3;
+      else if (e.matches(".gm-home")) o = 5;
+      else if (e.matches(".fx-shc")) o = 6;
+      else if (e.matches(".fx-sig")) o = 9;
+      if (e.style.order !== String(o)) e.style.order = o;
+    });
+  }
+  let raf = 0;
+  const plan = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { try { tick(); } catch (e) {} }); };
+  new MutationObserver(plan).observe(B, { childList: true, subtree: true });
+  const field = (e) => e.target && e.target.matches && e.target.matches("input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea");
+  addEventListener("focusin", (e) => { if (field(e) && matchMedia("(pointer: coarse)").matches) { typing = true; plan(); } });
+  addEventListener("focusout", () => { if (typing) { typing = false; setTimeout(plan, 120); } });
+
+  /* après validation, la correction doit être visible au-dessus du bouton fixe */
+  const _ck = check;
+  check = function () {
+    const r = _ck.apply(this, arguments);
+    requestAnimationFrame(() => {
+      try {
+        tick();
+        const x = a.querySelector("#f .ex"), act = a.querySelector(".fx-act");
+        if (!x || !act) return;
+        const d = x.getBoundingClientRect(), lim = act.getBoundingClientRect().top - 14, hd = 74;
+        if (d.bottom > lim) window.scrollBy({ top: Math.min(d.bottom - lim, d.top - hd), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      } catch (e) {}
+    });
+    return r;
+  };
+
+  /* note finale : revoir ses erreurs avant de recommencer */
+  const _en = end;
+  end = function () {
+    const r = _en.apply(this, arguments);
+    try {
+      const v = a.querySelector('button[onclick="rev()"]'), g = a.querySelector('button[onclick="again()"]');
+      if (v && g && v.parentElement === g.parentElement && (g.compareDocumentPosition(v) & 4)) { g.before(v); g.classList.add("g"); }
+    } catch (e) {}
+    return r;
+  };
+
+  /* ---------- déconnexion ---------- */
+  const _hide = fxOvHide;
+  fxOvHide = function () { _hide(); const s = document.getElementById("nv-lo"); if (s) s.remove(); };
+  window.nvLogout = () => {
+    if (!sess()) return sbAccount();
+    fxOvOpen("logout", () => {
+      const net = navigator.onLine !== false;
+      B.insertAdjacentHTML("beforeend", `<div class="nv-sheet" id="nv-lo" role="dialog" aria-modal="true" aria-labelledby="nv-lt"><div><h2 id="nv-lt">Se déconnecter ?</h2><p>${net
+        ? "Ta progression est d'abord enregistrée sur ton compte. Tu la retrouveras à ta prochaine connexion."
+        : "Tu n'as pas Internet. Ta progression reste sur ce téléphone, mais il faudra Internet pour te reconnecter."}</p><button type="button" class="nv-out" id="nv-ok">${ic(I.out)} Se déconnecter</button><button type="button" class="nv-x" id="nv-no">Annuler</button></div></div>`);
+      const w = document.getElementById("nv-lo"), ok = document.getElementById("nv-ok"), no = document.getElementById("nv-no");
+      no.onclick = () => fxOvClose();
+      w.onclick = (e) => { if (e.target === w && !ok.disabled) fxOvClose(); };
+      w.onkeydown = (e) => { if (e.key === "Tab") { e.preventDefault(); (document.activeElement === no ? ok : no).focus(); } };
+      ok.onclick = () => { ok.disabled = no.disabled = true; ok.textContent = "Déconnexion…"; gaTrack("deconnexion"); sbOut(); };
+      no.focus();
+    });
+  };
+
+  const _dr = fxDrawer;
+  fxDrawer = function () {
+    const r = _dr.apply(this, arguments);
+    try {
+      const p = document.querySelector("#fx-dr .fx-panel");
+      p.querySelectorAll(".fx-it").forEach((x) => { if (!/fxNews|fxTutoStart|fxSettings|nvLogout/.test(x.getAttribute("onclick") || "")) x.remove(); });
+      p.querySelectorAll(".fx-sec").forEach((x) => x.remove());
+      if (sess() && !p.querySelector(".nv-d")) {
+        const s = [...p.querySelectorAll(".fx-it")].pop();
+        s.insertAdjacentHTML("afterend", `<button class="fx-it fx-keep nv-d" onclick="fxGoTo('nvLogout()')">${ic(I.out)}<span>Se déconnecter</span></button>`);
+      }
+    } catch (e) {}
+    return r;
+  };
+
+  const _ins = window.fxInstallNow;
+  if (_ins) window.fxInstallNow = function () { cls("nv-inst", true); return _ins.apply(this, arguments); };
+
+  const _set = window.fxSettings;
+  window.fxSettings = function () {
+    const was = !!a.querySelector(".nv-ac"), r = _set.apply(this, arguments);
+    try {
+      const h = a.querySelector(".fx-prof");
+      if (!h || a.querySelector(".nv-ac")) return r;
+      const s = sess(), m = mail();
+      h.outerHTML = `<div class="card nv-ac"><div class="nv-top">${fxProf ? fxAvatar(fxProf.av, 72) : ""}<div><b>${fxProf ? fxEsc(fxProf.name) : ""}</b>${m ? `<small>${fxEsc(m)}</small>` : ""}<span class="nv-tag">${fxEsc(fxFilNow())} · ${fxEsc(fxNivNow())}</span></div></div><div class="nv-bt"><button type="button" onclick="fxProfileEdit()">Modifier</button>${s ? `<button type="button" class="nv-o" onclick="nvLogout()">${ic(I.out)} Se déconnecter</button>` : ""}</div></div>`;
+      const bk = a.querySelector('button.b.g[onclick="menu()"]');
+      if (s && bk) bk.parentElement.insertAdjacentHTML("beforebegin", `<button type="button" class="nv-out" style="margin-top:24px" onclick="nvLogout()">${ic(I.out)} Se déconnecter</button>${m ? `<div class="sub nv-who">Connecté : ${fxEsc(m)}</div>` : ""}`);
+      if (!was) window.scrollTo(0, 0);
+      plan();
+    } catch (e) {}
+    return r;
+  };
+
+  /* tutoriel : la barre remplace le menu et la carte « Fiche de cours » */
+  try {
+    const i = FX_TUTO.findIndex((x) => x.t === ".fx-course-home");
+    if (i > 0) FX_TUTO.splice(i, 1);
+    const l = FX_TUTO.find((x) => x.t === ".fx-pr");
+    if (l) l.p = "Consulte tes statistiques, retrouve les questions à revoir et suis ta série de révision. La barre du bas donne accès à tout le reste : cours, cas cliniques, examens. Le bouton rond lance ta séance du jour.";
+  } catch (e) {}
+  tick();
+})();
 </script>
 </body></html>
