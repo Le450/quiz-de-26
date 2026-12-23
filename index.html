@@ -2855,52 +2855,100 @@ input[type=range]{accent-color:var(--ac)}
       });
     }).catch(function () { return false; });
   }
-  function fetchRows(sel, filt) {
-    return fetch(URL0 + "?select=" + sel + "&env=eq." + ENV + (filt || ""), { headers: H, cache: "no-store" }).then(function (r) {
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
+  var RPC = URL0.replace(/epreuves$/, "rpc/"), KEEP = 30 * 864e5;
+  function hd(tok) {
+    var h = { apikey: KEY, Accept: "application/json" };
+    if (tok) h.Authorization = "Bearer " + tok;
+    return h;
+  }
+  function js(r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }
+  function fetchRows(sel, filt, tok) {
+    return fetch(URL0 + "?select=" + sel + "&env=eq." + ENV + (filt || ""), { headers: hd(tok), cache: "no-store" }).then(js);
+  }
+  function rpc(fn, tok) {
+    var h = hd(tok);
+    h["Content-Type"] = "application/json";
+    return fetch(RPC + fn, { method: "POST", headers: h, body: JSON.stringify({ p_env: ENV }), cache: "no-store" }).then(js);
+  }
+  function sess() { try { return JSON.parse(localStorage.getItem("monde_auth_v1") || "null"); } catch (e) { return null; } }
+  /* jeton du compte ; sure = le serveur sait vraiment qui demande (sinon on ne retire rien du cache) */
+  function token() {
+    var s = sess();
+    if (!s) return Promise.resolve({ t: null, sure: false });
+    if (typeof window.sbTok === "function") return Promise.resolve(window.sbTok()).then(function (t) { return { t: t || null, sure: !!t }; }, function () { return { t: null, sure: false }; });
+    var ok = s.expires_at - 60 > Date.now() / 1000;
+    return Promise.resolve({ t: ok ? s.access_token : null, sure: ok });
+  }
+  /* catalogue (toutes les épreuves, sans les questions) + questions gratuites des épreuves payantes */
+  function info(tok) {
+    return Promise.all([rpc("epreuves_meta", tok), rpc("epreuves_extraits", tok).catch(function () { return null; })]).then(function (x) {
+      if (!Array.isArray(x[0]) || !x[0].length) throw new Error("catalogue vide");
+      var m = {};
+      x[0].forEach(function (r) { m[r.cle] = { nb: r.nb, acc: r.acces }; });
+      return { meta: m, ext: Array.isArray(x[1]) ? x[1] : null };
     });
   }
   function full() {
-    return fetchRows("cle,version,q").then(function (rows) {
-      if (!Array.isArray(rows) || !rows.length) throw new Error("vide");
-      var v = { ver: {}, q: {}, ts: Date.now() };
-      rows.forEach(function (r) { v.ver[r.cle] = r.version; v.q[r.cle] = r.q; });
-      return put(v).then(function () { return v; });
+    return token().then(function (k) {
+      return Promise.all([fetchRows("cle,version,q", "", k.t), info(k.t)]).then(function (x) {
+        var rows = x[0];
+        if (!Array.isArray(rows) || !rows.length) throw new Error("vide");
+        var v = { ver: {}, q: {}, ts: Date.now(), chk: Date.now(), meta: x[1].meta, ext: x[1].ext || [] };
+        rows.forEach(function (r) { v.ver[r.cle] = r.version; v.q[r.cle] = r.q; });
+        return put(v).then(function () { return v; });
+      });
     });
   }
   /* mise à jour en arrière-plan : seules les épreuves modifiées ; prise en compte au prochain lancement */
   function update(c) {
-    fetchRows("cle,version").then(function (rows) {
-      if (!Array.isArray(rows) || !rows.length) return;
-      var need = [], keep = {};
-      rows.forEach(function (r) { keep[r.cle] = 1; if (c.ver[r.cle] !== r.version) need.push(r.cle); });
-      var gone = Object.keys(c.ver).filter(function (k) { return !keep[k]; });
-      if (!need.length && !gone.length) return;
-      var p = need.length ? fetchRows("cle,version,q", "&cle=in.(" + need.map(encodeURIComponent).join(",") + ")") : Promise.resolve([]);
-      return p.then(function (nr) {
-        nr.forEach(function (r) { c.ver[r.cle] = r.version; c.q[r.cle] = r.q; });
-        gone.forEach(function (k) { delete c.ver[k]; delete c.q[k]; });
-        c.ts = Date.now(); c.upd = 1;
-        return put(c);
+    return token().then(function (k) {
+      if (!k.t && sess()) return null;
+      return Promise.all([fetchRows("cle,version", "", k.t), info(k.t)]).then(function (x) {
+        var rows = x[0], meta = x[1].meta;
+        if (!Array.isArray(rows) || !rows.length) return null;
+        var need = [], open = {}, add = 0, all = true;
+        rows.forEach(function (r) {
+          open[r.cle] = 1;
+          if (c.ver[r.cle] !== r.version) { need.push(r.cle); if (!c.q[r.cle] || c.old) add++; }
+        });
+        Object.keys(meta).forEach(function (n) { if (!open[n]) all = false; });
+        /* retiré : épreuve supprimée, ou accès refusé par le serveur à un compte bien identifié */
+        var gone = Object.keys(c.ver).filter(function (n) { return !open[n] && (!meta[n] || k.sure); });
+        if (c.old && all) add++;
+        var p = need.length ? fetchRows("cle,version,q", "&cle=in.(" + need.map(encodeURIComponent).join(",") + ")", k.t) : Promise.resolve([]);
+        return p.then(function (nr) {
+          nr.forEach(function (r) { c.ver[r.cle] = r.version; c.q[r.cle] = r.q; });
+          gone.forEach(function (n) { delete c.ver[n]; delete c.q[n]; });
+          c.meta = meta;
+          if (x[1].ext) c.ext = x[1].ext;
+          if (all || k.sure) c.chk = Date.now();
+          c.ts = Date.now();
+          if (nr.length || gone.length) c.upd = 1;
+          return put(c).then(function (ok) { return { add: add, gone: gone.length, saved: ok }; });
+        });
       });
-    }).catch(function () {});
+    }).catch(function () { return null; });
   }
   function screen(html) {
     var a = document.getElementById("a");
     if (a) a.innerHTML = '<div class="hero" style="margin-top:20px"><h1>MON D.E</h1><div>' + html + "</div></div>";
   }
+  function conv(q) {
+    var z = q.slice(0, 6);
+    z[1] = q[1].slice();
+    if (q[6]) z.uid = q[6];
+    return z;
+  }
+  /* épreuve verrouillée : bon nombre de questions pour les menus, mais tableau vide (seules les questions gratuites y sont) */
   function build(c) {
-    var D = {}, P = {};
+    var D = {}, meta = c.meta || {}, late = c.meta && c.chk && Date.now() - c.chk > KEEP;
+    c.old = 0;
     Object.keys(c.q).forEach(function (k) {
-      var Q = c.q[k].map(function (q) {
-        var z = q.slice(0, 6);
-        z[1] = q[1].slice();
-        if (q[6]) z.uid = q[6];
-        return z;
-      });
-      D[k] = { tf: 0, Q: Q };
+      if (late && meta[k] && meta[k].acc !== "libre") { c.old = 1; return; }
+      D[k] = { tf: 0, Q: c.q[k].map(conv) };
     });
+    Object.keys(meta).forEach(function (k) { if (!D[k]) D[k] = { tf: 0, Q: new Array(meta[k].nb), lock: 1 }; });
+    (c.ext || []).forEach(function (e) { var d = D[e.cle]; if (d && d.lock && e.q && e.pos < d.Q.length) d.Q[e.pos] = conv(e.q); });
     return D;
   }
   function run(c) {
@@ -2922,11 +2970,33 @@ input[type=range]{accent-color:var(--ac)}
     if (document.readyState !== "loading") document.dispatchEvent(new Event("DOMContentLoaded"));
     if (document.readyState === "complete") window.dispatchEvent(new Event("load"));
   }
+  /* window.mondeSync() : redemande le contenu au serveur (après connexion ou activation), puis recharge à l'accueil s'il y a du nouveau */
+  var cur = null, busy = null, timer = 0;
+  function sync() {
+    if (!cur) return Promise.resolve(null);
+    if (busy) return busy;
+    busy = update(cur).then(function (r) {
+      busy = null;
+      if (r && r.add && r.saved) reloadSoon();
+      return r;
+    });
+    return busy;
+  }
+  function reloadSoon() {
+    var D = window.__MD_D, wait = Object.keys(D).some(function (k) { return D[k].lock && cur.q[k]; });
+    if (!wait || timer) return;
+    timer = setInterval(function () {
+      if (!document.querySelector("#a .fx-hello") || document.querySelector("#onb,#fx-wiz,#fx-tuto,#pw-rec,.fx-modal")) return;
+      clearInterval(timer);
+      location.reload();
+    }, 700);
+  }
+  window.mondeSync = sync;
   function start() {
     get().then(function (c) {
-      if (c && c.q && Object.keys(c.q).length) { run(c); update(c); return; }
+      if (c && c.q && Object.keys(c.q).length) { cur = c; run(c); sync(); return; }
       screen("Préparation des questions… (première ouverture, connexion nécessaire)");
-      full().then(run).catch(function () {
+      full().then(function (c) { cur = c; run(c); if (sess()) sync(); }).catch(function () {
         screen('Pas de connexion. La première ouverture a besoin d\'Internet pour télécharger les questions.<p><button class="b" onclick="location.reload()">Réessayer</button></p>');
       });
     });
@@ -10573,7 +10643,7 @@ fxFilApplyM();
   window.pgReload = async function () {
     uxToast("Vérification…");
     await pgRefresh(true);
-    if (pgReal()) { uxToast("Accès complet activé ✅"); menu(); return; }
+    if (pgReal()) { uxToast("Accès complet activé ✅"); menu(); sync(); return; }
     const s = sbSess(), L = pgLast || {}, t = TESTBTN ? localStorage.getItem("monde_pay_test_v1") : null;
     let m;
     if (t === "0") m = "Le bouton Accès est sur NON (forcé). Passe-le sur auto.";
@@ -10587,6 +10657,26 @@ fxFilApplyM();
     const d = document.getElementById("pg-diag"); if (d) d.textContent = m;
   };
   setTimeout(() => { pgRefresh(false); }, 1500);
+
+  /* contenu payant absent de l'appareil (le serveur ne l'envoie qu'aux comptes activés) */
+  const sync = () => (window.mondeSync ? window.mondeSync() : Promise.resolve(null));
+  const _goL = go;
+  go = function (k, t) {
+    if (!D[k] || !D[k].lock) return _goL.apply(this, arguments);
+    if (!pgReal()) return window.pgPaywall("Ce sujet");
+    uxToast("Téléchargement de ton contenu…");
+    sync().then((r) => {
+      if (!r) uxToast("Connexion nécessaire pour télécharger ce sujet.");
+      else if (r.add) menu();
+      else if (D[k].lock) uxToast("Accès non confirmé par le serveur. Écris au support.");
+    });
+  };
+  const _ss = sbSetSess;
+  sbSetSess = function () {
+    const had = !!sbSess(), r = _ss.apply(this, arguments);
+    if (r && !had) setTimeout(sync, 300);
+    return r;
+  };
 
   /* quota gratuit de l'exercice sur mesure */
   const exoUsed = () => { const o = uxLS.get("monde_exo_day_v1", {}); return o.d === today() ? o.n | 0 : 0; };
