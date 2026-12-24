@@ -4866,18 +4866,18 @@ function rn() {
   rnMarkNews();
   rnClose();
   a.innerHTML =
-    `<div class="hero"><div class="tag">📝 Révision nationale</div><h1>Choisis la journée</h1><div>${rn25All() ? "Années 2026 et 2025, dans l'appli." : "2026 dans l'appli, 2025 en cours d'intégration."}</div></div><div class="list"><button class="tile row" onclick="mnHome()"><span class="e">🎲</span><span><b>Mélange national</b><small>Mélange de journées · série commune avec classement</small></span></button></div><div class="sec">2026 · dans l'appli</div><div class="grid">` +
+    `<div class="hero"><div class="tag">📝 Révision nationale</div><h1>Choisis la journée</h1><div>${rn25All() ? "Années 2026 et 2025, dans l'appli." : "2026 dans l'appli, 2025 en cours d'intégration."}</div></div><div class="list"><button class="tile row" onclick="mnHome()"><span class="e">🎲</span><span><b>Mélange national</b><small>Mélange de journées · série commune avec classement</small></span></button></div><div class="sec">2026</div><div class="grid">` +
     Object.keys(RN26)
       .map(
         (j) =>
           `<button class="tile" onclick="rn26j('${j}')"><span class="e">📅</span><b>${j.replace("J", "Journée ")}</b><small>${RN26[j].length} matières · ${RN26[j].reduce((n, x) => n + D[x[1]].Q.length, 0)} questions</small></button>`,
       )
       .join("") +
-    `</div><div class="sub" style="margin-top:8px">Les autres journées 2026 arrivent au fur et à mesure.</div><div class="sec">2025${rn25All() ? " · dans l'appli" : ""}</div><div class="grid">` +
+    `</div><div class="sec">2025</div><div class="grid">` +
     Object.keys(RN_DATA)
       .map(
         (j) =>
-          `<button class="tile" onclick="rnj('${j}')"><span class="e">📅</span><b>${j.replace("J", "Journée ")}</b><small>${rnpCount(rnpGet(), j)} / ${RN_DATA[j].length} validées${rnpFull(rnpGet(), j) ? " ✅" : ""}${RN25[j] ? "" : " · formulaire"}</small></button>`,
+          `<button class="tile" onclick="rnj('${j}')"><span class="e">📅</span><b>${j.replace("J", "Journée ")}</b><small>${RN_DATA[j].length} matières · ${RN25[j] ? RN25[j].reduce((n, x) => n + D[x[1]].Q.length, 0) + " questions" : "formulaire"}</small></button>`,
       )
       .join("") +
     `</div><p><button class="b g" onclick="menu()">← Retour</button></p>`;
