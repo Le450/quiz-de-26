@@ -2,7 +2,7 @@
 
 > À mettre à jour à la fin de chaque session par l'assistant qui a travaillé (Claude ou Codex). Ne jamais déclarer « terminé » sans vérification dans le code ou test réel.
 
-- Dernière mise à jour : 2026-12-22
+- Dernière mise à jour : 2026-12-24
 - Mise à jour par : Claude
 - Branche : `main`
 - Dernier commit observé de `quiz-de-26` : `e9c00ac` (2026-12-08, PDF avec identité, partage à deux boutons). Dernier commit observé de `mon_de-apk` : `c41aafa`
@@ -71,6 +71,15 @@ Mises à jour du 2026-12-10 (version test) :
 SQL exécuté par le propriétaire le 2026-12-14 : `1_tables.sql` (colonnes `filiere`, `niveau`, `avatar` confirmées par capture). À exécuter : `2_questions.sql` (903 questions, une seule fois) si la table est vide, `3_filiere_AS.sql`. À configurer : Authentication → URL Configuration.
 
 En attente : récupération des questions et réponses des 40 formulaires Microsoft Forms de la Révision nationale 2025 avec Claude dans Chrome (extension non connectée le 2026-12-14). Contenu AS, TBM, L1 et L2 : le propriétaire travaille sur les cours.
+
+## 1 quater. Révision nationale 2025 dans l'appli (2026-12-24)
+
+| Élément | État |
+|---|---|
+| 40 sujets, 2 011 questions, clés `r5{m,p,s,c}{1..10}`, `payant`, 3 SQL par environnement | Testé sur base locale et en simulation mobile. Exécution dans Supabase : À confirmer |
+| Menu 2025 : chaque matière passe du formulaire à l'appli dès que sa clé est dans Supabase (`RN25`, `rn25Tile`) | Testé en simulation avec et sans le SQL. Essai sur téléphone : À confirmer |
+| Matière 2025 validée automatiquement à la fin du sujet | Testé en simulation |
+| 87 réponses « À vérifier », 8 captures manquantes | En attente du propriétaire |
 
 ## 2. Présent dans le code mais non testé
 
@@ -150,3 +159,4 @@ Sujets et anciens D.E, RN 2025 et 2026, quiz personnalisé, examen chronométré
 | 2026-12-22 | Claude | Écran de connexion : lien « Comment créer mon compte ? » qui déplie la vidéo `tuto-compte.mp4` (720×1280, 0,7 Mo, chargée à l'appui). Testé sur la version de test (poussée `d2a552c`) par le propriétaire. Non testé : lecture sur iPhone |
 | 2026-12-23 | Claude | Contenu L3 payant protégé côté Supabase : `index.html` demande le catalogue (`epreuves_meta`), les questions gratuites (`epreuves_extraits`) et les épreuves autorisées pour le compte. Sujet verrouillé : écran de paiement. Cache valable 30 jours sans contrôle. Testé en local (base simulée, L1/L2/L3, IDE et SFM) ; version de test en ligne, activation d'un compte validée par le propriétaire. Lecture en production encore ouverte : fermeture (étape 4 du guide) et `OPEN=false` le jour du lancement |
 | 2026-12-23 | Claude | Ergonomie (`index.html`) : barre du bas (Accueil, Réviser, Séance, Examens, Progrès ; « Sujets » en L1 et L2), menu réduit à 4 lignes, déconnexion avec confirmation (carte du compte, bas de Paramètres, menu), reprise en haut de l'accueil, bouton principal fixe pendant le quiz, un seul objectif par jour, offre d'installation jamais pendant un quiz. Sujets d'entraînement (5 à 60 questions, 0 à 1 h 30, étude de cas toujours entière, hors ligne) remplace « Attention ». L3 sans accès : 20 questions par jour après le lancement. Vérifié par le propriétaire sur la version de test (`bbf6ab2`) : barre, sujet d'entraînement, mode avion, déconnexion et reconnexion. Non testé : iPhone |
+- 2026-12-24 (Claude) : Révision nationale 2025 intégrée (3 SQL `prod`, `index.html`). Base : `3f03353`. Prochaine étape : relecture des réponses « À vérifier » et captures manquantes.

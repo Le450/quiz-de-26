@@ -3602,6 +3602,16 @@ const RN26 = {
     ["Chirurgie", "r6c10"],
   ],
 };
+/* révision nationale 2025 : une journée passe du formulaire à l'appli dès que ses sujets sont en ligne */
+const RN25 = {};
+for (let j = 1; j <= 10; j++)
+  [["Médecine", "m"], ["Pédiatrie", "p"], ["Santé publique", "s"], ["Chirurgie", "c"]].forEach((x) => {
+    const k = "r5" + x[1] + j;
+    if (!D[k]) return;
+    (RN25["J" + j] = RN25["J" + j] || []).push([x[0], k]);
+    [x[0], "Toutes les matières"].forEach((m) => MAT[m] && !MAT[m].includes(k) && MAT[m].push(k));
+  });
+const rn25K = (j, m) => ((RN25[j] || []).find((x) => x[0] === m) || [])[1];
 const ENT = {
   "Sujet 1": [
     ["Médecine", "e1m"],
@@ -3739,7 +3749,7 @@ function pgAll() {
   Object.values(AN).forEach((y) =>
     Object.values(y).forEach((l) => l.forEach((x) => D[x[1]] && k.add(x[1]))),
   );
-  [RN26, ENT].forEach((o) =>
+  [RN26, RN25, ENT].forEach((o) =>
     Object.values(o).forEach((l) => l.forEach((x) => D[x[1]] && k.add(x[1]))),
   );
   Object.values(COMPOS).forEach((l) => l.forEach((x) => D[x[1]] && k.add(x[1])));
@@ -3817,6 +3827,12 @@ function pgDecorate() {
         pgGroup(
           b,
           RN26[m[1]].map((x) => x[1]),
+        );
+    } else if ((m = oc.match(/^rnj\('([^']+)'\)/))) {
+      if (RN25[m[1]])
+        pgGroup(
+          b,
+          RN25[m[1]].map((x) => x[1]),
         );
     } else if ((m = oc.match(/^oa\('([^']+)'\)/))) {
       if (AN[m[1]])
@@ -4457,6 +4473,8 @@ function pgGuessKey(t) {
       if (m && D[m[1]]) return m[1];
     }
     if (COMPT[t] && D[COMPT[t]]) return COMPT[t];
+    const r5 = /^RN 2025 (J\d+) – (.+)$/.exec(t || "");
+    if (r5) return rn25K(r5[1], r5[2]) || null;
     for (const o of [RN26, ENT])
       for (const l of Object.values(o))
         for (const x of l) {
@@ -4833,23 +4851,33 @@ const rnMarkNews = () => {
   }
 };
 const rnVisited = () => uxLS.get("quiz_rn_visited_v1", false);
+const rn25All = () => Object.keys(RN_DATA).every((j) => RN_DATA[j].every((x) => rn25K(j, x[0])));
+/* tuile d'une matière 2025 : dans l'appli si elle est en ligne, sinon le formulaire */
+function rn25Tile(j, x, st) {
+  const k = rn25K(j, x[0]),
+    ok = (rnpGet().done[j] || {})[x[0]],
+    in_ = `<span class="e">${em(x[0])}</span><span><b>${x[0]}</b><small>`;
+  return k
+    ? `<button class="tile row" style="${st}" onclick="go('${k}','RN 2025 ${j} – ${x[0]}')">${in_}${ok ? "✅ Validée · " : ""}${D[k].Q.length} questions</small></span></button>`
+    : `<a class="tile row" style="text-decoration:none;color:inherit;${st}" href="${x[1]}" target="_blank" rel="noopener noreferrer" onclick="rnOpen('${j}','${x[0]}')">${in_}${ok ? "✅ Validée · rouvrir le formulaire" : "Ouvre le formulaire en ligne"}</small></span></a>`;
+}
 function rn() {
   uxLS.set("quiz_rn_visited_v1", true);
   rnMarkNews();
   rnClose();
   a.innerHTML =
-    `<div class="hero"><div class="tag">📝 Révision nationale</div><h1>Choisis la journée</h1><div>2026 dans l'appli, 2025 en formulaires en ligne.</div></div><div class="list"><button class="tile row" onclick="mnHome()"><span class="e">🎲</span><span><b>Mélange national</b><small>Mélange de journées · série commune avec classement</small></span></button></div><div class="sec">2026 · dans l'appli</div><div class="grid">` +
+    `<div class="hero"><div class="tag">📝 Révision nationale</div><h1>Choisis la journée</h1><div>${rn25All() ? "Années 2026 et 2025, dans l'appli." : "2026 dans l'appli, 2025 en cours d'intégration."}</div></div><div class="list"><button class="tile row" onclick="mnHome()"><span class="e">🎲</span><span><b>Mélange national</b><small>Mélange de journées · série commune avec classement</small></span></button></div><div class="sec">2026 · dans l'appli</div><div class="grid">` +
     Object.keys(RN26)
       .map(
         (j) =>
           `<button class="tile" onclick="rn26j('${j}')"><span class="e">📅</span><b>${j.replace("J", "Journée ")}</b><small>${RN26[j].length} matières · ${RN26[j].reduce((n, x) => n + D[x[1]].Q.length, 0)} questions</small></button>`,
       )
       .join("") +
-    `</div><div class="sub" style="margin-top:8px">Les autres journées 2026 arrivent au fur et à mesure.</div><div class="sec">2025 · formulaires en ligne</div><div class="grid">` +
+    `</div><div class="sub" style="margin-top:8px">Les autres journées 2026 arrivent au fur et à mesure.</div><div class="sec">2025${rn25All() ? " · dans l'appli" : ""}</div><div class="grid">` +
     Object.keys(RN_DATA)
       .map(
         (j) =>
-          `<button class="tile" onclick="rnj('${j}')"><span class="e">📅</span><b>${j.replace("J", "Journée ")}</b><small>${rnpCount(rnpGet(), j)} / ${RN_DATA[j].length} validées${rnpFull(rnpGet(), j) ? " ✅" : ""}</small></button>`,
+          `<button class="tile" onclick="rnj('${j}')"><span class="e">📅</span><b>${j.replace("J", "Journée ")}</b><small>${rnpCount(rnpGet(), j)} / ${RN_DATA[j].length} validées${rnpFull(rnpGet(), j) ? " ✅" : ""}${RN25[j] ? "" : " · formulaire"}</small></button>`,
       )
       .join("") +
     `</div><p><button class="b g" onclick="menu()">← Retour</button></p>`;
@@ -4938,12 +4966,7 @@ function ent() {
 function rnj(j) {
   a.innerHTML =
     `<div class="hero"><div class="tag">📅 Révision nationale 2025 · ${j}</div><h1>Choisis la matière</h1></div><div class="list">` +
-    RN_DATA[j]
-      .map(
-        (x) =>
-          `<a class="tile row" style="text-decoration:none;color:inherit" href="${x[1]}" target="_blank" rel="noopener noreferrer" onclick="rnOpen('${j}','${x[0]}')"><span class="e">${em(x[0])}</span><span><b>${x[0]}</b><small>${(rnpGet().done[j] || {})[x[0]] ? "✅ Validée · rouvrir le formulaire" : "Ouvre le formulaire en ligne"}</small></span></a>`,
-      )
-      .join("") +
+    RN_DATA[j].map((x) => rn25Tile(j, x, "")).join("") +
     `</div><p><button class="b g" onclick="rn()">← Retour</button></p>`;
 }
 function rnOpen(j, m) {
@@ -6554,14 +6577,26 @@ function rnpHtml() {
   return (
     `<div class="card fx-rnp fx-rnp-wrap"><b>Révision du jour · ${j}</b><div class="sub">${late ? "Tu n'as pas encore terminé " + j + ". Termine-le avant d'avancer. " : ""}${n} / ${tot} matières validées</div>` +
     RN_DATA[j]
-      .map((x) => {
-        const ok = d.done[j] && d.done[j][x[0]];
-        return `<a class="tile row" style="text-decoration:none;color:inherit;width:100%;margin-top:8px" href="${x[1]}" target="_blank" rel="noopener noreferrer" onclick="rnOpen('${j}','${x[0]}')"><span class="e">${em(x[0])}</span><span><b>${x[0]}</b><small>${ok ? "✅ Validée · rouvrir le formulaire" : "À faire · ouvre le formulaire"}</small></span></a>`;
-      })
+      .map((x) => rn25Tile(j, x, "width:100%;margin-top:8px"))
       .join("") +
     `<button class="b g" style="margin-top:10px;width:100%" onclick="rn()">Toutes les journées</button></div>`
   );
 }
+/* sujet 2025 terminé dans l'appli : la matière est validée sans rien demander */
+const _endRn25 = end;
+end = function () {
+  try {
+    const m = !pgRec && /^r5[mpsc]\d+$/.test(pgK || "") && /^RN 2025 (J\d+) – (.+)$/.exec(ttl);
+    if (m && RN_DATA[m[1]]) {
+      const d = rnpGet();
+      d.done[m[1]] = d.done[m[1]] || {};
+      d.done[m[1]][m[2]] = 1;
+      if (rnpFull(d, m[1])) d.on[m[1]] = d.on[m[1]] || fxToday();
+      rnpSet(d);
+    }
+  } catch (e) {}
+  _endRn25();
+};
 const _menuRnp = menu;
 menu = function () {
   _menuRnp();
@@ -9495,6 +9530,16 @@ function fxpBuildTree() {
         ),
     ),
   );
+  if (Object.keys(RN25).length)
+    T.push(
+      grp(
+        "r-r5",
+        "Révision nationale 2025",
+        Object.keys(RN25).map((j) =>
+          grp("j5-" + j, "Journée " + j.slice(1), mats(RN25[j], "Révision nationale 2025 · " + j)),
+        ),
+      ),
+    );
   T.push(
     grp(
       "r-en",
@@ -10215,7 +10260,8 @@ const FIL_GATED = ["fxSujets", "oy", "rn", "ent", "revisionHub", "mnHome", "fxPl
 const FIL_SFM_OK = ["fxSession", "draftResume", "pgPaywall", "pgReload", "pgRefresh", "fxSujets", "qz", "examSetup", "rn", "ent", "oy", "mnHome", "fxPlan", "fxFlash", "fxCases", "fxFind", "fxDefi", "attHome", "exoSetup", "revisionHub", "pediatrie", "fxStatsPage", "uxBadges", "uxMarks", "uxCards", "fxPdf"];
 const FIL_MORIG = {};
 Object.keys(M).forEach((k) => (FIL_MORIG[k] = M[k].slice()));
-const FIL_RN = {}, FIL_ENT = {}, FIL_RND = {};
+const FIL_RN = {}, FIL_R5 = {}, FIL_ENT = {}, FIL_RND = {};
+Object.keys(RN25).forEach((k) => (FIL_R5[k] = RN25[k].slice()));
 Object.keys(RN26).forEach((k) => (FIL_RN[k] = RN26[k].slice()));
 Object.keys(ENT).forEach((k) => (FIL_ENT[k] = ENT[k].slice()));
 Object.keys(RN_DATA).forEach((k) => (FIL_RND[k] = RN_DATA[k].slice()));
@@ -10236,7 +10282,7 @@ function fxFilApplyM() {
     Object.keys(FIL_AN[y]).forEach((k) => { const l = FIL_AN[y][k].filter(keep); if (l.length) o[k] = l; });
     if (Object.keys(o).length) AN[y] = o;
   });
-  [[RN26, FIL_RN], [ENT, FIL_ENT], [RN_DATA, FIL_RND]].forEach(([o, c]) => {
+  [[RN26, FIL_RN], [RN25, FIL_R5], [ENT, FIL_ENT], [RN_DATA, FIL_RND]].forEach(([o, c]) => {
     Object.keys(o).forEach((k) => delete o[k]);
     Object.keys(c).forEach((k) => { const l = c[k].filter(keep); if (l.length) o[k] = l; });
   });
