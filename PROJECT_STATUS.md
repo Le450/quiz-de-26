@@ -2,7 +2,7 @@
 
 > À mettre à jour à la fin de chaque session par l'assistant qui a travaillé (Claude ou Codex). Ne jamais déclarer « terminé » sans vérification dans le code ou test réel.
 
-- Dernière mise à jour : 2026-12-24
+- Dernière mise à jour : 2026-12-25
 - Mise à jour par : Claude
 - Branche : `main`
 - Dernier commit observé de `quiz-de-26` : `e9c00ac` (2026-12-08, PDF avec identité, partage à deux boutons). Dernier commit observé de `mon_de-apk` : `c41aafa`
@@ -80,6 +80,31 @@ En attente : récupération des questions et réponses des 40 formulaires Micros
 | Menu 2025 : chaque matière passe du formulaire à l'appli dès que sa clé est dans Supabase (`RN25`, `rn25Tile`) | Testé en simulation avec et sans le SQL. Essai sur téléphone : À confirmer |
 | Matière 2025 validée automatiquement à la fin du sujet | Testé en simulation |
 | 87 réponses « À vérifier », 8 captures manquantes | En attente du propriétaire |
+
+## 1 quinquies. Tableaux des études de cas (2026-12-25)
+
+| Élément | État |
+|---|---|
+| Énoncés de santé publique en vrais tableaux. Format dans le contexte : lignes `\|a\|b\|`, titre `## `, puces `- `. Données des malades laissées en phrases (décision du propriétaire) | Validé par le propriétaire sur la version de test |
+| Énoncé ouvert à la 1re question du cas puis replié sous « Voir l'énoncé du cas ». Table de Lund et Browder dans sa propre barre | Validé par le propriétaire sur la version de test |
+| Questions à relier en tableau, questions à classer en liste numérotée, tableaux dans le PDF | Testé en simulation |
+| 34 questions de la Révision nationale 2025 retrouvées grâce aux captures du propriétaire (Pédiatrie J2, Santé publique J1, J3, J5, J6, J9) ; cible des filles de 9 ans : 1,86 % | Calculs conformes au corrigé. Testé en simulation |
+| Dessins dans l'énoncé : `![texte](nom)`, images dans `FIGS` (`index.html`) | Testé en simulation |
+| SQL unique `MON_DE_mise_a_jour_prod.sql` (tableaux, 21 corrections, 34 questions, base `exo_questions` alignée). À lancer après la mise en ligne de `index.html` | Testé sur une copie de la base. Exécution en production : À confirmer |
+
+## 1 sexies. Ergonomie, soutien et décisions RN 2025 (2026-12-25)
+
+| Élément | État |
+|---|---|
+| Révision espacée : question ratée revue après 1, 3 puis 7 jours, 20 par jour au maximum. Clé `quiz_sr_v1`, sauvegardée sur le compte | Dans `index.html` et `index-test.html`. Testé dans Chrome sans interface graphique. Téléphone : À confirmer |
+| Bouton retour du téléphone : une page à la fois, sans saut de menu. « ← Retour » fait de même | Testé en simulation. Téléphone : À confirmer |
+| Fondu au changement d'écran supprimé ; position gardée quand on choisit une matière ou un nombre | Testé en simulation |
+| Question « As-tu terminé et envoyé cette matière ? » et liens Microsoft Forms 2025 supprimés | Testé en simulation |
+| « Soutenir le créateur » (L1 et L2) : menu, bas de l'accueil, après 14/20 ou plus, une fois par semaine. Clé `monde_soutien_v1` | Testé en simulation. Lien Wave « Autre montant » : À confirmer sur téléphone |
+| Indication « Clavier » réservée à l'ordinateur | Testé en simulation |
+| RN 2025 : 76 fiches tranchées par le propriétaire, 7 questions retirées, plus aucune réponse « À vérifier ». Même réponse reportée dans l'ancien D.E de Korhogo (`k2s` 4, 12, 29, 43) et dans `bkp` 1 | SQL testés sur une base locale : 187 sujets sur 187 conformes. À lancer par le propriétaire |
+
+Décision du propriétaire : lancement en mars ou avril 2027 avec le site et l'APK, paiement Wave dans l'appli. Le Play Store vient plus tard.
 
 ## 2. Présent dans le code mais non testé
 
@@ -160,3 +185,5 @@ Sujets et anciens D.E, RN 2025 et 2026, quiz personnalisé, examen chronométré
 | 2026-12-23 | Claude | Contenu L3 payant protégé côté Supabase : `index.html` demande le catalogue (`epreuves_meta`), les questions gratuites (`epreuves_extraits`) et les épreuves autorisées pour le compte. Sujet verrouillé : écran de paiement. Cache valable 30 jours sans contrôle. Testé en local (base simulée, L1/L2/L3, IDE et SFM) ; version de test en ligne, activation d'un compte validée par le propriétaire. Lecture en production encore ouverte : fermeture (étape 4 du guide) et `OPEN=false` le jour du lancement |
 | 2026-12-23 | Claude | Ergonomie (`index.html`) : barre du bas (Accueil, Réviser, Séance, Examens, Progrès ; « Sujets » en L1 et L2), menu réduit à 4 lignes, déconnexion avec confirmation (carte du compte, bas de Paramètres, menu), reprise en haut de l'accueil, bouton principal fixe pendant le quiz, un seul objectif par jour, offre d'installation jamais pendant un quiz. Sujets d'entraînement (5 à 60 questions, 0 à 1 h 30, étude de cas toujours entière, hors ligne) remplace « Attention ». L3 sans accès : 20 questions par jour après le lancement. Vérifié par le propriétaire sur la version de test (`bbf6ab2`) : barre, sujet d'entraînement, mode avion, déconnexion et reconnexion. Non testé : iPhone |
 - 2026-12-24 (Claude) : Révision nationale 2025 intégrée (3 SQL `prod`, `index.html`). Base : `3f03353`. Prochaine étape : relecture des réponses « À vérifier » et captures manquantes.
+- 2026-12-25 (Claude) : tableaux des études de cas, barres repliables, 21 corrections de réponses décidées par le propriétaire (`index.html` + SQL). Base : `89b2efb`. 34 questions 2025 retrouvées ; J3 Santé publique 44 et 45 supprimées (données absentes du sujet). Prochaine étape : réponses « À vérifier » de la Révision nationale 2025.
+- 2026-12-25 (Claude, suite) : révision espacée, navigation, fondu, fin des formulaires 2025, « Soutenir le créateur », décisions finales RN 2025 (`index.html`, `index-test.html`, SQL en 2 parties par environnement). Base : `89b2efb` (principal) et `6d28ad6` (test). Prochaine étape : mettre en ligne la version test, lancer les 2 SQL test, vérifier sur téléphone, puis faire la production.
